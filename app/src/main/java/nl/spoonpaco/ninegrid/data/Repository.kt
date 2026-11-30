@@ -650,9 +650,12 @@ class Repository(
         // 0.9.20: geen naam op de naamregel, wel een bestaande kaartnaam in een andere regel ("ook=Exclude", testset 20):
         // die gebruiken. Altijd oranje (nameFromLine).
         var q = q0
-        if (q.name == null) {
-            val alt = q.altNames.firstOrNull { a -> a.length >= 3 && runCatching { off.printsOf(a) }.getOrDefault(emptyList()).isNotEmpty() } ?: return q
-            q = q.copy(name = alt, nameFromLine = true)
+        // 30 nov: ook als de gelezen "naam" geen kaart is ("o Wards of ce G" uit de copyright van de kaart erboven,
+        // testset 29: Throes of Chaos; Elixir of Immortality: flavortekst als naam).
+        val nameKnown = q.name?.let { n -> runCatching { off.printsOf(n) }.getOrDefault(emptyList()).isNotEmpty() } == true
+        if (!nameKnown) {
+            val alt = q.altNames.firstOrNull { a -> a.length >= 3 && runCatching { off.printsOf(a) }.getOrDefault(emptyList()).isNotEmpty() }
+            if (alt == null) { if (q.name == null) return q } else q = q.copy(name = alt, nameFromLine = true)
         }
         val name = q.name ?: return q
         val all = off.printsOf(name).filter { !it.digital && !nl.spoonpaco.ninegrid.domain.PrintPick.notACard(it.name, it.typeLine) }

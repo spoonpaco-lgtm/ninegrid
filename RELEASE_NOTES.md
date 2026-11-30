@@ -1,3 +1,11 @@
+NineGrid 0.9.20.1 – Kiora
+
+Reparaties na de testset van 30 nov (na de patch: groen 241 → 252, maar 3 nieuwe fouten, allemaal oranje).
+
+- Scanner: een tokenset als setcode ("TAFR") wordt de set zelf (AFR). Magic Missile werd niet gevonden.
+- Scanner zonder set: is de gelezen naam geen bestaande kaart (een stukje copyright van de kaart erboven, flavortekst), dan zoekt de printkiezer toch met een kaartnaam uit een andere regel (oranje). Throes of Chaos werd niet gevonden.
+- Testset en scanrapport: de printkiezer zet erbij welke nummers hij las, om een verkeerde printkeuze uit te zoeken (The Eternal Wanderer werd ONE 422 in plaats van 335).
+
 NineGrid 0.9.20 – Kiora
 
 Kiora ziet alles wat in het water ligt: het hele camerabeeld.

@@ -278,6 +278,11 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 - `NameLetters.explain` in het rapport als er geen naam gevonden wordt (Tura Kennerüd).
 - Mick 30 nov ("voeg wat op de lijst staat toe aan Kiora en release", gekozen: de 4 nieuwe punten): (1) Top movers per exemplaar (`PriceMovers.top` op `unitGain`; scherm en widget tonen per stuk, aantal klein ernaast; vervangt het besluit van 18 nov). (2) Oude kaarten: `PrintPick.llcScore` leest "LLC 10/249" (ook "10240", "81249", "2207219") en vergelijkt met het settotaal (`OfflineCards.setTotal` = hoogste gewone nummer); nummer + totaal maakt de print zeker. (3) `ScanParser.repairSet` (I/1, O/0: "MHI" → MH1) in `sanitize` en `enrich`; `setLangIn` negeert flavortekst in kleine letters ("Within minutes," was set MINUT) en accepteert een vastgeplakte artiest na een scheidingsteken ("MHI-ENBSTIN"). (4) Foil: geen fout, zie punt 2 (foil herkennen op beeld).
 
+### 1o. 0.9.20.1 Kiora (Mick 30 nov "bouw", nog niet uitgebracht)
+
+- Testset 30 nov na de patch (351 vakken): 324 goed (was 325), groen 252 (was 241, +3,1 procentpunt), oranje maar goed 72 (was 84), niet gevonden 20 (was 18), groen maar fout 0. Nieuw fout (oranje): Magic Missile (set TAFR gelezen), Throes of Chaos (junknaam blokkeerde altNames), The Eternal Wanderer ONE 422 i.p.v. 335 (oorzaak nog onbekend).
+- Gebouwd: `ScanParser.repairSet` T+set → set (tokenset), `sanitize` repareert altijd; `pickPrint` probeert altNames ook als de gelezen naam geen kaart is; printkiezer-uitleg met de gelezen nummers.
+
 ### 2. Kleine verbeteringen (nog geen versie)
 
 - Scannen, kaart voor kaart: 39a (set van de vorige kaart als aanname) is door Mick afgewezen, 17 nov: scannen wordt er trager van; een set telt alleen als de gebruiker hem zelf opgeeft. 39c gebouwd in 0.9.15 (zie 1i-scan).

@@ -355,7 +355,7 @@ object ScanParser {
      */
     fun sanitize(r: SlotRead, knownSets: Set<String>, nameIsEnglish: Boolean): SlotRead {
         var set = r.setCode; var lang = r.language
-        if (knownSets.isNotEmpty() && set != null && set !in knownSets) {
+        if (knownSets.isNotEmpty() && set != null) {
             val fixed = repairSet(set, knownSets)
             if (fixed != null) set = fixed else { set = null; lang = null }
         }
@@ -431,7 +431,11 @@ object ScanParser {
     fun repairSet(code: String, knownSets: Set<String>): String? {
         val c = code.uppercase()
         val known = if (knownSets.all { k -> k.none { it.isLowerCase() } }) knownSets else knownSets.mapTo(HashSet()) { it.uppercase() }
-        if (known.isEmpty() || c in known) return c
+        if (known.isEmpty()) return c
+        // Een tokenset (T + set: TAFR) staat in de setlijst, maar een kaart in een binder is bijna altijd de set zelf
+        // (testset 24, 30 nov: Magic Missile las "TAFR" en werd niet gevonden).
+        if (c.length == 4 && c[0] == 'T' && c.drop(1) in known) return c.drop(1)
+        if (c in known) return c
         val opts = mapOf('I' to "I1", '1' to "1I", 'L' to "L1", 'O' to "O0", '0' to "0O")
         var variants = listOf("")
         for (ch in c) variants = variants.flatMap { v -> (opts[ch] ?: ch.toString()).map { v + it } }.take(64)

@@ -163,6 +163,10 @@ class PrintPickTest {
         // sanitize maakt van MHI weer MH1 in plaats van de set weg te gooien.
         val s = ScanParser.sanitize(nl.spoonpaco.ninegrid.domain.SlotRead(6, "MHI", "7", "", emptyList(), "Ephemerate"), known, true)
         assertEquals("MH1", s.setCode)
+        // 30 nov: een tokenset (TAFR) wordt de set zelf.
+        assertEquals("AFR", ScanParser.repairSet("TAFR", setOf("afr", "tafr")))
+        assertEquals("AFR", ScanParser.sanitize(nl.spoonpaco.ninegrid.domain.SlotRead(5, "TAFR", "154", "", emptyList(), null), setOf("AFR", "TAFR"), true).setCode)
+        assertEquals("TSP", ScanParser.repairSet("TSP", setOf("TSP", "SP")).let { it })
     }
 
     @Test

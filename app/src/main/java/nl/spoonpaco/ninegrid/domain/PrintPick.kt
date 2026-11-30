@@ -130,7 +130,10 @@ object PrintPick {
         // Zeker: set en nummer precies, of één van beide precies en de ander op één teken na met ruime voorsprong.
         val sure = (best.set == 2 && best.nr == 2 && best.total - second >= 1.0) ||
             (best.set + best.nr == 3 && best.total - second >= 2.0)
-        val why = "set ${listOf("-", "~", "=")[best.set]} nr ${listOf("-", "~", "=")[best.nr]} · ${"%.1f".format(java.util.Locale.ROOT, best.total)} tegen ${"%.1f".format(java.util.Locale.ROOT, second.coerceAtLeast(0.0))}"
+        // Welke gelezen nummers er waren: om een verkeerde keuze te kunnen uitzoeken (Eternal Wanderer 422 i.p.v. 335).
+        val read = (nums + f.loose + f.llc).take(4).joinToString(",")
+        val why = "set ${listOf("-", "~", "=")[best.set]} nr ${listOf("-", "~", "=")[best.nr]} · ${"%.1f".format(java.util.Locale.ROOT, best.total)} tegen ${"%.1f".format(java.util.Locale.ROOT, second.coerceAtLeast(0.0))}" +
+            (if (read.isNotEmpty()) " · gelezen $read" else "")
         return Pick(best.c, sure, best.total, why)
     }
 
