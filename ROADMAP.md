@@ -86,6 +86,7 @@ Dit is "de lijst": wat Mick wil dat NineGrid nog krijgt. Een nieuw gesprek begin
 | 0.9.19 | Jaya | Combodatabase compacter (196 → 119 MB), plaatje kiest tussen prints met een ander plaatje (oranje), half gelezen naam op de letters (oranje); testset 203/225, groen maar fout 0 |
 | 0.9.20 | Kiora | Hele camerabeeld bij scannen, combodatabase 41 MB en bewaarde combo's, geen PLST, naam uit een andere regel, planeswalkers, nummer achter "LLC" op oude kaarten, setcode MHI→MH1, Top movers per exemplaar; echte scans 72/72 goed, groen maar fout 0 |
 | 0.9.20.1 | Kiora | Tokenset (TAFR) wordt de set zelf, printkiezer probeert andere regels als de gelezen naam geen kaart is, gelezen nummers in de printkiezer-uitleg |
+| 0.9.20.2 | Kiora | Printkiezer-keuze niet meer overschreven door de oude plaatjesvergelijking (Eternal Wanderer), naam over twee regels (Elixir of Immortality) |
 
 ## Nog te doen
 
@@ -284,7 +285,7 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 - Testset 30 nov na de patch (351 vakken): 324 goed (was 325), groen 252 (was 241, +3,1 procentpunt), oranje maar goed 72 (was 84), niet gevonden 20 (was 18), groen maar fout 0. Nieuw fout (oranje): Magic Missile (set TAFR gelezen), Throes of Chaos (junknaam blokkeerde altNames), The Eternal Wanderer ONE 422 i.p.v. 335 (oorzaak nog onbekend).
 - Gebouwd: `ScanParser.repairSet` T+set → set (tokenset), `sanitize` repareert altijd; `pickPrint` probeert altNames ook als de gelezen naam geen kaart is; printkiezer-uitleg met de gelezen nummers.
 
-### 1p. 0.9.20.2 Kiora (Mick 30 nov "meteen bouwen", nog niet uitgebracht)
+### 1p. 0.9.20.2 Kiora (uitgebracht 30 nov op Micks "ja release")
 
 - Testset 0.9.20.1 (30 nov 18:59): 326/351 (92,9%), groen 252 (71,8%), oranje maar goed 74, niet gevonden 15, groen maar fout 0; Magic Missile en Throes of Chaos terug. Nieuw: Elixir of Immortality → Elixir (FIN 256), en vier vakken van niet gevonden naar verkeerde print (oranje).
 - Oorzaak Eternal Wanderer 422: de oude 24×33-plaatjesvergelijking in `AppViewModel.resolveAll` (na `repo.resolve`) koos een andere print als er geen nummer gelezen was, ook als de printkiezer al gekozen had. Nu overgeslagen als `printWhy` gezet is en de id gelijk is. Mogelijk ook de oorzaak van Bedrock Tortoise 176 → 378 (daar koos de printkiezer niet; nog na te kijken).
@@ -293,6 +294,7 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 ### 2. Kleine verbeteringen (nog geen versie)
 
 - Scannen, kaart voor kaart: 39a (set van de vorige kaart als aanname) is door Mick afgewezen, 17 nov: scannen wordt er trager van; een set telt alleen als de gebruiker hem zelf opgeeft. 39c gebouwd in 0.9.15 (zie 1i-scan).
+- **Oude 24×33-plaatjesvergelijking nakijken** (`AppViewModel.resolveAll`, na `repo.resolve`): kiest een andere print zonder gelezen nummer; vermoedelijk oorzaak van Bedrock Tortoise LCI 176 → 378. Meten of hij vaker goed dan fout kiest, anders uitzetten (wacht op startsein).
 - **Foil herkennen op het beeld** (uit de scans van 27 nov): Veilborn Ghoul (M13, testset 30/31 vak 8) is foil maar werd niet als foil gezet. Geen fout van de scanner: foil wordt alleen herkend aan de ★ in de voetregel (sinds ~2020) of door een tik van Mick; oude kaarten hebben geen ★. Herkennen aan de glans op de foto is een nieuwe functie (eerst meten met de testset; wacht op startsein).
 - Prijshistorie ophalen uit MTGJSON (tot 90 dagen terug): formaat en Cardmarket-waarde zijn nog niet nagekeken, en Mick heeft het nog niet bevestigd.
 
