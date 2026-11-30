@@ -65,3 +65,11 @@ Dezelfde pagina's als 06 (RTR), 17 (DOM) en 10 (GRN), opnieuw gescand met het he
 ## Bladen 28–32 (27 nov, 0.9.20, hele camerabeeld, lamp aan)
 
 28 en 29 zijn dezelfde pagina's als 19 en 20; 30 en 31 hetzelfde M13-blad (30 met setveld M13, 31 leeg); 32 M20. Uitslag van de app bij het scannen: 45 van 45 goed (naam en print), groen maar fout 0, groen 24, oranje maar goed 21. Foil gemist: Veilborn Ghoul (vak 8 van 30 en 31). Jayemdae Tome, Adanto Vanguard en Smiting Helix (fout op 23 nov) zijn nu goed.
+
+## Nulmeting vóór de patch (30 nov 15:55, 0.9.20 zonder de LLC/MHI-fix, Mick: "onthoud deze als voor patch")
+
+Testset met 32 bladen (351 vakken) en 28 losse kaarten, als galerijfoto met de set uit de mapnaam.
+- Bladen: **325 van 351 goed**, groen maar fout **0**, oranje maar goed **84**, niet gevonden **18**. Plaatje: 103 van 262 goed (zeker 41, waarvan fout 5).
+- Losse kaarten: 27 van 28 goed, groen maar fout 0, oranje maar goed 4 (fout: Island FDN 284 → TMT 254).
+- Nieuwe bladen: 25 RTR 8/9 (Treasured Find → Arrest RTR 3, oranje), 26 DOM 9/9, 27 GRN 8/9 (Flower // Flourish niet gevonden), 28 gemengd 7/9 (Jayemdae Tome → 30A 548, Universal Automaton → J22 803; geen set gelezen), 29 gemengd 8/9 (Etchings of the Chosen niet gevonden), 30 en 31 M13 9/9, 32 M20 9/9.
+- Let op: Testset draaien vult de set uit de mapnaam in. Blad 31 ("M13-crusader") draait dus mét set M13 en meet de LLC-fix voor bladen zonder set niet; alleen de gemengde bladen (19, 20, 24, 28, 29) draaien zonder set.
