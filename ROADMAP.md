@@ -84,6 +84,7 @@ Dit is "de lijst": wat Mick wil dat NineGrid nog krijgt. Een nieuw gesprek begin
 | 0.9.17 | Dack | Printkiezer op de voetregel (ook bij een ingevulde set), nummer beter gelezen ("C 2024", "CO098"), geen Art Series/tokens, ruisnummer, zonder set alleen groen met set én nummer, camerabeelden in het scanrapport, scherm aan bij scannen en testset; testset bladen 203/225 (oranje maar goed 56→46), losse kaarten 27/28, groen maar fout 0 |
 | 0.9.18 | Zur | Combo's in je collectie: combodatabase van Commander Spellbook offline, altijd actueel, Compleet/Bijna/Beste aankoop, groepen, filters (kleuren, format, vrij, 2 kaarten, prijs), ∞-knop op Collectie, kaartscherm; combo's per deck offline |
 | 0.9.19 | Jaya | Combodatabase compacter (196 → 119 MB), plaatje kiest tussen prints met een ander plaatje (oranje), half gelezen naam op de letters (oranje); testset 203/225, groen maar fout 0 |
+| 0.9.20 | Kiora | Hele camerabeeld bij scannen, combodatabase 41 MB en bewaarde combo's, geen PLST, naam uit een andere regel, planeswalkers, nummer achter "LLC" op oude kaarten, setcode MHI→MH1, Top movers per exemplaar; echte scans 72/72 goed, groen maar fout 0 |
 
 ## Nog te doen
 
@@ -267,7 +268,7 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 - Uitgezocht 23 nov: Spellbook vraagt de hele dataset niet via de API op te halen maar het bulkbestand `https://json.commanderspellbook.com/variants.json.gz` te gebruiken (~30 MB gezipt, ~730 MB uitgepakt, ~121.000 varianten, zelfde vorm als /variants/). Per variant o.a. kaarten (oracle-id), produces, identity, legalities (commander, brawl, standardBrawl, standard, pioneer, alchemy volgens een gebruiker; andere formats afleiden uit de kaartlegaliteit). find-my-combos: max 1000 varianten per pagina. Data zonder licentie; naam in User-Agent, vermelding en link terug. Voorstel: bulkbestand stromend inlezen naar een kleine eigen tabel, zoals de offline kaartdatabase. **Mick 23 nov: "dat is goed"** (aanpak met het bulkbestand gekozen; bouwen na 0.9.17 en zijn startsein).
 - Eerst uitzoeken (oud): limiet op aantal kaarten per verzoek en hoe Spellbook legaliteit per format teruggeeft; anders de combodatabase downloaden en offline zoeken. Privacytekst aanpassen (hele collectielijst, alleen namen, alleen op knopdruk).
 
-### 1n. 0.9.20 Kiora (Mick 23 nov: "release 0.9.19 en bouw dan de volgende", gebouwd, nog niet uitgebracht)
+### 1n. 0.9.20 Kiora (uitgebracht 30 nov op Micks "en release")
 
 - Eerste echte scans met 0.9.20 (6 bladen, setveld leeg): 47/51 goed, 29 groen, groen maar fout 0, lege vakken 3/3; in de testset als 19–24. Fouten: PLST (The List) gekozen voor Adanto Vanguard en Smiting Helix, Jayemdae Tome ORI i.p.v. M13 207, Aminatou 2X2 468 i.p.v. 169. PLST-fix gebouwd (Mick "doe de fix"): offline `byName` zet PLST/ULST achteraan, `pickPrint` laat ze weg als er een origineel is; daarna voetregel lezen op de volle foto (nu verkleind tot 1080 breed).
 - Camera: `previewRect` (hele beeld 3:4 op volle breedte tussen de balken), `PreviewView` FIT_CENTER in dat vak, `guideRect`/`guideOnImage` op het beeld. Testset (galerijfoto's) meet dit niet: meten met verzamelde scans (kadergrootte in pixels in het scanrapport).
