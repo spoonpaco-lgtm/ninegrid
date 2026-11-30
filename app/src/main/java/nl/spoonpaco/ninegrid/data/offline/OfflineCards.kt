@@ -103,6 +103,10 @@ interface OfflineDao {
 
     @Query("SELECT COUNT(*) FROM cards")
     suspend fun count(): Int
+
+    /** Het hoogste gewone nummer (alleen cijfers) in een set: bij oude sets het aantal kaarten. */
+    @Query("SELECT MAX(CAST(number AS INTEGER)) FROM cards WHERE LOWER(setCode) = LOWER(:set) AND number NOT GLOB '*[^0-9]*'")
+    suspend fun maxNumber(set: String): Int?
 }
 
 @Database(entities = [OfflineCard::class], version = 1, exportSchema = false)
@@ -184,6 +188,18 @@ class OfflineCards(private val context: Context) {
     }
 
     suspend fun count(): Int = if (!file.exists()) 0 else runCatching { open().cards().count() }.getOrDefault(0)
+
+    private val totals = java.util.concurrent.ConcurrentHashMap<String, Int>()
+
+    /** Het totaal van een set zoals op oude kaarten ("10/249"), of null. Onthouden zolang de app draait. */
+    suspend fun setTotal(set: String): Int? {
+        val key = set.lowercase()
+        totals[key]?.let { return it.takeIf { t -> t > 0 } }
+        if (!ready()) return null
+        val t = runCatching { open().cards().maxNumber(key) }.getOrNull() ?: 0
+        totals[key] = t
+        return t.takeIf { it > 0 }
+    }
 
     /** Ruimte op de telefoon in bytes. */
     fun sizeBytes(): Long = listOf(file, File(file.path + "-wal"), File(file.path + "-shm")).sumOf { if (it.exists()) it.length() else 0L }

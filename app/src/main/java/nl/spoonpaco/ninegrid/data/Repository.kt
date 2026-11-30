@@ -659,7 +659,10 @@ class Repository(
         // The List (PLST/ULST): de kaart draagt de setcode van het origineel, dus nooit kiezen als het origineel er is.
         val prints = all.filter { it.set.lowercase() !in nl.spoonpaco.ninegrid.domain.PrintPick.LIST_SETS }.ifEmpty { all }
         if (prints.isEmpty()) return q
-        val cands = prints.map { nl.spoonpaco.ninegrid.domain.PrintPick.Cand(it.id, it.set, it.collectorNumber, it.rarity, it.releasedAt.take(4), it.typeLine.startsWith("Basic Land")) }
+        // Oude kaarten: nummer en settotaal achter "LLC" in de copyrightregel; dan het totaal per set erbij.
+        val oldFrame = q.lines.any { it.uppercase().contains("LLC") }
+        val totals = if (!oldFrame) emptyMap() else prints.map { it.set }.distinct().associateWith { s -> off.setTotal(s) }
+        val cands = prints.map { nl.spoonpaco.ninegrid.domain.PrintPick.Cand(it.id, it.set, it.collectorNumber, it.rarity, it.releasedAt.take(4), it.typeLine.startsWith("Basic Land"), totals[it.set]) }
         val p = nl.spoonpaco.ninegrid.domain.PrintPick.pick(cands, q.lines, extraNumbers = listOfNotNull(q.collectorNumber)) ?: return q
         return q.copy(id = p.cand.id, printSure = p.sure, printWhy = p.why)
     }

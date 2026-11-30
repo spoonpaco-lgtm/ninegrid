@@ -291,7 +291,7 @@ object ScanParser {
             val inBottom = l.centerY > regionTop + regionH * 0.78f
             if (number == null) number = numberIn(t, inBottom && !walker)
             if (set == null) {
-                setLang.find(t)?.let {
+                setLangIn(l.text)?.let {
                     set = fixSetCode(it.groupValues[1])
                     lang = langMap[it.groupValues[3]] ?: it.groupValues[3]
                 }
@@ -325,16 +325,20 @@ object ScanParser {
      * Vult een vak aan met wat er in de uitvergrote stroken gelezen is: de bovenste strook (naam) en de
      * onderste strook (nummer, set, taal). Alleen wat nog ontbrak wordt ingevuld.
      */
-    fun enrich(r: SlotRead, top: List<String>, bottom: List<String>, knownSets: Set<String> = emptySet()): SlotRead {
+    fun enrich(r: SlotRead, top: List<String>, bottom: List<String>, knownSets0: Set<String> = emptySet()): SlotRead {
+        val knownSets = knownSets0.mapTo(HashSet()) { it.uppercase() }
         var number = r.collectorNumber; var set = r.setCode; var lang = r.language
         var setWithoutLanguage: String? = null
         val walker = isWalker(r.lines + bottom)
         for (raw in bottom) {
             val t = cleanup(raw)
             if (number == null) number = numberIn(t, bottom = !walker)
-            if (set == null) {
-                setLang.find(t)?.let { set = fixSetCode(it.groupValues[1]); lang = langMap[it.groupValues[3]] ?: it.groupValues[3] }
-                if (set == null && setWithoutLanguage == null) setWithoutLanguage = bareSetIn(t)?.takeIf { it in knownSets }
+            // 0.9.20: ook een gelezen set die niet bestaat vervangen (testset 28: "MINUTES," uit de flavortekst werd
+            // set MINUT, de echte voetregel "MH1EN" kwam pas in de tweede leespoging en telde dan niet meer).
+            val cur = set
+            if (cur == null || (knownSets.isNotEmpty() && cur !in knownSets && repairSet(cur, knownSets) == null)) {
+                setLangIn(raw)?.let { m -> repairSet(fixSetCode(m.groupValues[1]), knownSets)?.let { set = it; lang = langMap[m.groupValues[3]] ?: m.groupValues[3] } }
+                if (set == null && setWithoutLanguage == null) setWithoutLanguage = bareSetIn(t)?.takeIf { it in knownSets0 }
             }
         }
         // Alleen een bekende setcode telt, anders is het een willekeurig woord.
@@ -351,7 +355,10 @@ object ScanParser {
      */
     fun sanitize(r: SlotRead, knownSets: Set<String>, nameIsEnglish: Boolean): SlotRead {
         var set = r.setCode; var lang = r.language
-        if (knownSets.isNotEmpty() && set != null && set !in knownSets) { set = null; lang = null }
+        if (knownSets.isNotEmpty() && set != null && set !in knownSets) {
+            val fixed = repairSet(set, knownSets)
+            if (fixed != null) set = fixed else { set = null; lang = null }
+        }
         // Een jaartal van de copyrightregel is geen kaartnummer, ook niet als het via de tweede leespoging binnenkwam.
         if (r.collectorNumber != null && isCopyrightYear(r.collectorNumber)) return r.copy(setCode = set, language = lang, collectorNumber = null).let { sanitize(it, knownSets, nameIsEnglish) }
         if (!lang.isNullOrEmpty()) {
@@ -402,6 +409,34 @@ object ScanParser {
             else -> it
         }
     }.joinToString("").trimStart('0').ifEmpty { "0" }
+
+    /**
+     * Setcode met taal in een regel zoals gelezen. De voetregel is in hoofdletters; regeltekst en flavortekst niet
+     * ("Within minutes," leverde set MINUT met taal ES op, testset 28). Een code met meer dan één kleine letter telt niet
+     * ("wOT-EN" telt wel).
+     */
+    fun setLangIn(text: String): MatchResult? {
+        val raw = text.replace(Regex("""\s+"""), " ")
+        val up = raw.uppercase()
+        fun ok(m: MatchResult) = up.length != raw.length || raw.substring(m.range.first, m.range.last + 1).count { it.isLowerCase() } <= 1
+        // Met een duidelijk scheidingsteken mag de naam van de artiest eraan vast zitten ("MHI-ENBSTIN", "wOT-ENDEMOCs").
+        return setLang.findAll(up).firstOrNull(::ok) ?: setLangGlued.findAll(up).firstOrNull(::ok)
+    }
+    private val setLangGlued = Regex("""(?<![A-Z0-9])([A-Z0-9]{3,5})\s*([•·*\-+°★☆✩✭])\s*(EN|DE|FR|IT|ES|PT|JA|JP|KO|RU|ZH|CS|CT|PH)""")
+
+    /**
+     * Een gelezen setcode die niet bestaat, met I/1 en O/0 verwisseld ("MHI" → MH1, testset 28 en 29).
+     * Zonder setlijst blijft hij zoals hij is; null als ook geen variant bestaat.
+     */
+    fun repairSet(code: String, knownSets: Set<String>): String? {
+        val c = code.uppercase()
+        val known = if (knownSets.all { k -> k.none { it.isLowerCase() } }) knownSets else knownSets.mapTo(HashSet()) { it.uppercase() }
+        if (known.isEmpty() || c in known) return c
+        val opts = mapOf('I' to "I1", '1' to "1I", 'L' to "L1", 'O' to "O0", '0' to "0O")
+        var variants = listOf("")
+        for (ch in c) variants = variants.flatMap { v -> (opts[ch] ?: ch.toString()).map { v + it } }.take(64)
+        return variants.filter { it in known }.singleOrNull()
+    }
 
     /** Setcodes beginnen meestal met letters; een 0 aan het begin is bijna altijd een O. */
     fun fixSetCode(code: String): String {

@@ -12,9 +12,13 @@ object PrintPick {
     /** Herdrukreeksen met de setcode van het origineel op de kaart (The List): nooit de standaardkeuze. */
     val LIST_SETS = setOf("plst", "ulst")
 
-    data class Cand(val id: String, val set: String, val number: String, val rarity: String = "", val year: String = "", val basicLand: Boolean = false)
-    /** [numbers]: met zeldzaamheidsletter of /totaal (telt ook op één teken na); [loose]: een los getal (alleen precies). */
-    data class Footer(val numbers: Set<String>, val sets: Set<String>, val rarity: Char?, val year: String?, val loose: Set<String> = emptySet())
+    /** [total]: het hoogste gewone nummer in de set (bij oude sets het aantal kaarten, de "249" van "10/249"). */
+    data class Cand(val id: String, val set: String, val number: String, val rarity: String = "", val year: String = "", val basicLand: Boolean = false, val total: Int? = null)
+    /**
+     * [numbers]: met zeldzaamheidsletter of /totaal (telt ook op één teken na); [loose]: een los getal (alleen precies);
+     * [llc]: wat er achter "LLC" in de copyrightregel van oude kaarten staat ("10/249", vaak zonder / gelezen: "81249").
+     */
+    data class Footer(val numbers: Set<String>, val sets: Set<String>, val rarity: Char?, val year: String?, val loose: Set<String> = emptySet(), val llc: Set<String> = emptySet())
     data class Pick(val cand: Cand, val sure: Boolean, val score: Double, val why: String)
 
     private const val LANGS = "EN|DE|FR|IT|ES|PT|JA|JP|KO|RU|ZH|CS|CT|PH"
@@ -27,6 +31,8 @@ object PrintPick {
     // Setcode met taal, ook aan elkaar ("FDNEN", "FDN•ENDIMITAR", "FONNEN").
     private val setLang = Regex("""(?<![A-Z0-9])([A-Z0-9]{2,5}?)\s*[•·*.\-+°,★☆✩✭]?\s*(?:$LANGS)""")
     private val year = Regex("""(?<![0-9])(20[0-3][0-9])(?![0-9])""")
+    // Oude kaarten (tot ongeveer 2014): het nummer staat achter de copyright, "…Wizards of the Coast LLC 10/249".
+    private val llcNumber = Regex("""L{2,3}C\s*([0-9OILS/ ]{3,10})""")
 
     /** Zet een gelezen nummer om naar cijfers: O → 0, I/L → 1, S → 5; voorloopnullen weg. Null zonder echt cijfer. */
     fun digits(raw: String): String? {
@@ -38,7 +44,7 @@ object PrintPick {
     fun isYear(d: String) = d.length == 4 && d.toIntOrNull()?.let { it in 2000..2039 } == true
 
     fun footer(lines: List<String>): Footer {
-        val numbers = linkedSetOf<String>(); val sets = linkedSetOf<String>(); val loose = linkedSetOf<String>()
+        val numbers = linkedSetOf<String>(); val sets = linkedSetOf<String>(); val loose = linkedSetOf<String>(); val llc = linkedSetOf<String>()
         var rarity: Char? = null; var yr: String? = null
         for (raw in lines) {
             val r = raw.replace(Regex("""\s+"""), " ")
@@ -46,6 +52,10 @@ object PrintPick {
             // De copyrightregel ("© 2024 Wizards", "C 2024 W'izards"): het jaartal; een jaartal is nooit een nummer (isYear).
             val copyright = t.contains("WIZARD") || t.contains("COAST") || t.contains("©") || t.contains("&")
             if (copyright && yr == null) year.find(t)?.let { yr = it.groupValues[1] }
+            llcNumber.find(t)?.let { m ->
+                val v = m.groupValues[1].filter { it != ' ' }.map { when (it) { 'O' -> '0'; 'I', 'L' -> '1'; 'S' -> '5'; else -> it } }.joinToString("")
+                if (v.count { it.isDigit() } >= 3) llc += v
+            }
             for (m in letterNumber.findAll(t)) {
                 val d = digits(m.groupValues[2]) ?: continue
                 if (isYear(d)) continue
@@ -61,7 +71,7 @@ object PrintPick {
                 if (code.length >= 3 && code.any { it.isLetter() }) sets += if (code.first() == '0') "O" + code.drop(1) else code
             }
         }
-        return Footer(numbers, sets, rarity, yr, loose - numbers)
+        return Footer(numbers, sets, rarity, yr, loose - numbers, llc)
     }
 
     /** Levenshtein-afstand, met een vroege stop boven 2. */
@@ -105,8 +115,9 @@ object PrintPick {
         data class S(val c: Cand, val set: Int, val nr: Int, val total: Double)
         val scored = cands.map { c ->
             val n = c.number.uppercase().trimStart('0').ifEmpty { "0" }
-            val nr = match(nums, n, 2).let { if (it == 0 && n in f.loose) 2 else it }
-            val st = match(sets, c.set.uppercase(), 3)
+            val (llcNr, llcSet) = llcScore(f.llc, n, c.total)
+            val nr = maxOf(llcNr, match(nums, n, 2).let { if (it == 0 && n in f.loose) 2 else it })
+            val st = maxOf(llcSet, match(sets, c.set.uppercase(), 3))
             val rar = if (f.rarity != null && rarityLetter(c) == f.rarity) 0.5 else 0.0
             val yr = if (f.year != null && c.year == f.year) 0.5 else 0.0
             S(c, st, nr, st + nr + rar + yr)
@@ -121,6 +132,39 @@ object PrintPick {
             (best.set + best.nr == 3 && best.total - second >= 2.0)
         val why = "set ${listOf("-", "~", "=")[best.set]} nr ${listOf("-", "~", "=")[best.nr]} · ${"%.1f".format(java.util.Locale.ROOT, best.total)} tegen ${"%.1f".format(java.util.Locale.ROOT, second.coerceAtLeast(0.0))}"
         return Pick(best.c, sure, best.total, why)
+    }
+
+    /**
+     * Nummer en settotaal uit de copyrightregel van oude kaarten ("LLC 10/249"). Zonder / gelezen ("81249", "10240",
+     * "2207219") telt het alleen als de rest na het nummer (eventueel na één teken voor de /) op het totaal van de set
+     * lijkt, anders zou "1" in "10240" ook passen. Geeft (nummerpunten, setpunten): het totaal wijst de set aan
+     * (2 = precies, 1 = één teken verschil). Testset 30 en 31 (M13): zonder setveld alles oranje, terwijl het er stond.
+     */
+    fun llcScore(llc: Set<String>, number: String, total: Int?): Pair<Int, Int> {
+        if (llc.isEmpty() || number.isEmpty() || !number.all { it.isDigit() }) return 0 to 0
+        val tot = total?.toString()
+        var best = 0 to 0
+        for (s in llc) {
+            val rests: List<String>
+            if ('/' in s) {
+                if (s.substringBefore('/').trimStart('0') != number) continue
+                rests = listOf(s.substringAfter('/').filter { it.isDigit() })
+            } else {
+                val v = s.trimStart('0')
+                if (!v.startsWith(number)) continue
+                val r = v.drop(number.length)
+                // De / zelf wordt soms als 1 of 7 gelezen ("2207219": 220, de 7 is de /, dan 219 voor 249).
+                rests = if (r.firstOrNull() in setOf('1', '7')) listOf(r, r.drop(1)) else listOf(r)
+            }
+            val setPts = if (tot == null) 0 else if (tot in rests) 2 else if (rests.any { it.length in 2..4 && distance(it, tot) <= 1 }) 1 else 0
+            val pair = when {
+                setPts > 0 -> 2 to setPts
+                '/' in s -> 2 to 0
+                else -> 0 to 0
+            }
+            if (pair.first + pair.second > best.first + best.second) best = pair
+        }
+        return best
     }
 
     /** Art Series-kaarten, tokens en emblemen zijn geen prints van een speelkaart. */

@@ -397,8 +397,8 @@ class ParserTest {
             nl.spoonpaco.ninegrid.data.db.Entry(printId = "c", quantity = 1) to ghast,
         )
         val mv = M.movers(e, mapOf("a" to old("a", 0.10), "b" to old("b", 12.0), "c" to old("c", 15.0)), "EUR")
-        // Winner in euro over je eigen exemplaren: 4 × €2 = €8 wint van 1 × €6 en van +200% op een bulkkaart.
-        assertEquals("Godless Shrine", M.winner(mv)?.print?.name)
+        // Winner per exemplaar (30 nov): +€6 wint van 4 × +€2 en van +200% op een bulkkaart.
+        assertEquals("Bloodghast", M.winner(mv)?.print?.name)
         // Breakout per stuk: +€6 en +40% haalt de drempel, +€2 (16,7%) niet.
         assertEquals("Bloodghast", M.breakout(mv)?.print?.name)
         assertEquals("Creature", M.mainType("Artifact Creature — Golem"))
@@ -1303,7 +1303,7 @@ class ParserTest {
         assertEquals(160f, g.top, 5f); assertEquals(160f, g.left, 5f)
     }
 
-    // 0.9.14: Top movers. Op geld (per stuk maal aantal), niet op procenten.
+    // Top movers: op geld per exemplaar (30 nov, niet maal het aantal), niet op procenten.
     @Test
     fun topMoversByMoney() {
         val M = nl.spoonpaco.ninegrid.domain.PriceMovers
@@ -1318,10 +1318,12 @@ class ParserTest {
             mv("stil", 3, 2.0, 2.0),        // geen beweging
         )
         val up = M.top(list, rising = true)
-        // Gelijk in geld (€8): grootste procent eerst.
-        assertEquals(listOf("vier", "ragavan", "bulk"), up.map { it.print.id })
+        // Per exemplaar: +€8 voor +€2 (al heb je er 4), dan bulk +€0,20.
+        assertEquals(listOf("ragavan", "vier", "bulk"), up.map { it.print.id })
         assertEquals(listOf("zakker", "klein"), M.top(list, rising = false).map { it.print.id })
-        assertEquals("vier", M.winner(list)?.print?.id)
+        assertEquals("ragavan", M.winner(list)?.print?.id)
+        // Gelijk per exemplaar: grootste procent eerst.
+        assertEquals(listOf("b", "a"), M.top(listOf(mv("a", 1, 10.0, 12.0), mv("b", 5, 4.0, 6.0)), rising = true).map { it.print.id })
         assertEquals("zakker", M.loser(list)?.print?.id)
         assertEquals(1, M.top(list, rising = true, n = 1).size)
         assertNull(M.loser(listOf(mv("stil", 1, 2.0, 2.0))))

@@ -28,7 +28,7 @@ Huidige versie: **0.9.20 – Kiora**. Elke versie heeft de naam van een planeswa
 - **Herkennen op het plaatje**: met een ingevulde set kijkt de scanner naast de tekst ook naar het plaatje (beeldmodel op de telefoon, vingerafdrukken per set, daarna offline). Helpt bij splitkaarten, verkeerd gelezen nummers en onleesbare namen; maakt nooit groen. **Sets vooraf downloaden** zet de vingerafdrukken voor je hele collectie klaar.
 - **Kaart voor kaart stemmen**: wat de foto mist (set, nummer) vult de app aan met wat meerdere camerabeelden van dezelfde kaart lazen.
 - **Controlescherm**: is er iets te controleren, dan staan de zekere kaarten ingeklapt.
-- **Printkiezer**: zonder set kiest de scanner de print op wat er onderaan de kaart staat (offline).
+- **Printkiezer**: zonder set kiest de scanner de print op wat er onderaan de kaart staat (offline), ook op oude kaarten met het nummer achter "LLC" (zoals 10/249).
 - **Scanrapporten verzamelen** (Ontwikkelaar): veel scans in één zip delen; **testset voor losse kaarten**.
 - **Filteren en sorteren in één paneel**: filter **Prijs per stuk**, sorteren in twee richtingen, combinaties **bewaren onder een naam**.
 - **Boosterscherm**: zien wat er in een booster zat; boosters **wissen** (los, meerdere, per box of alles), met of zonder de kaarten, terug te draaien.
@@ -72,7 +72,7 @@ Huidige versie: **0.9.20 – Kiora**. Elke versie heeft de naam van een planeswa
 - Prijzen van **Cardmarket (EUR)** of **TCGplayer (USD)** via Scryfall, elke dag op de achtergrond bijgewerkt.
 - **Waarde over tijd** vanaf dag één, per lijn: totaal, sets, decks, één deck of set; ook de **prijsbeweging** zonder toevoegen en weghalen. De as volgt de waarden (kleine veranderingen zichtbaar) en het aantal kaarten loopt mee als tweede lijn.
 - Bij de grafiek een schakelaar **Lijn | Taart**: de verdeling van nu per set, rarity of deck. Op het kaartscherm een inklapbaar blok **Prijsverloop** per kaart.
-- **Top movers**: je grootste stijgers en dalers per dag of week, op geld (Winner en Loser of the Week bovenaan, met gloed en bloed of stempels).
+- **Top movers**: je grootste stijgers en dalers per dag of week, op geld per exemplaar (Winner en Loser of the Week bovenaan, met gloed en bloed of stempels).
 - **Breakout**-melding: een kaart van jou stijgt op één dag minstens €3 en 25%.
 - Melding bij **ban of reprint**: een kaart van jou wordt gebanned, restricted of weer toegestaan in een format van je decks, of komt opnieuw uit in een nieuwe set (ook tijdens de spoilers), met wat je hebt en wat het waard is.
 - Prijsbewegingen als loyalty-schildjes (▲ +6 / ▼ −3).

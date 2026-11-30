@@ -141,4 +141,48 @@ class PrintPickTest {
         assertFalse(PrintPick.notACard("Fire // Ice", "Instant // Instant"))
         assertFalse(PrintPick.notACard("Snakeskin Veil", "Instant"))
     }
+
+    // 30 nov: echte scans van 27 nov (testset 28–31), regels zoals ML Kit ze las.
+    @Test
+    fun setCodeRepairedAndFlavourIgnored() {
+        val known = setOf("MH1", "M20", "WOT", "GRN", "DOM")
+        assertEquals("MH1", ScanParser.repairSet("MHI", known))
+        assertEquals("MH1", ScanParser.repairSet("MH1", known))
+        assertNull(ScanParser.repairSet("MINUT", known))
+        // Kleine setlijst (Scryfall-codes) telt ook.
+        assertEquals("MH1", ScanParser.repairSet("MHI", setOf("mh1", "m20")))
+        // Flavortekst is geen voetregel; "wOT-EN" (één kleine letter) wel.
+        assertNull(ScanParser.setLangIn("\"Within minutes, the strange device was"))
+        assertEquals("MH1", ScanParser.setLangIn("MH1EN~BEN Masra")?.groupValues?.get(1))
+        assertEquals("MHI", ScanParser.setLangIn("MHI-ENBSTIN L DEHLARNE")?.groupValues?.get(1))
+        assertEquals("WOT", ScanParser.setLangIn("wOT-ENDEMOCs")?.groupValues?.get(1))
+        // Tweede leespoging vervangt een verzonnen set (MINUT) door de echte.
+        val r = nl.spoonpaco.ninegrid.domain.SlotRead(5, "MINUT", null, "ES", listOf("Universal Automaton"), "Universal Automaton")
+        val e = ScanParser.enrich(r, emptyList(), listOf("235/254 C", "MH1EN~BEN Masra"), setOf("mh1", "m20"))
+        assertEquals("MH1", e.setCode); assertEquals("235", e.collectorNumber)
+        // sanitize maakt van MHI weer MH1 in plaats van de set weg te gooien.
+        val s = ScanParser.sanitize(nl.spoonpaco.ninegrid.domain.SlotRead(6, "MHI", "7", "", emptyList(), "Ephemerate"), known, true)
+        assertEquals("MH1", s.setCode)
+    }
+
+    @Test
+    fun oldFrameNumberAfterLlc() {
+        // Testset 31 (M13 zonder set): het nummer staat achter "LLC", de / wordt vaak niet gelezen.
+        assertEquals(2 to 2, PrintPick.llcScore(setOf("10/249"), "10", 249))
+        assertEquals(2 to 2, PrintPick.llcScore(PrintPick.footer(listOf("1801993-3012 Wizards of the Coast LLC 81249")).llc, "81", 249))
+        assertEquals(2 to 1, PrintPick.llcScore(PrintPick.footer(listOf("TH &C1993-2012 Wuards of the Coast LLC 10240")).llc, "10", 249))
+        assertEquals(2 to 1, PrintPick.llcScore(PrintPick.footer(listOf("780199)-2012Wisrd of te Coase LLLC 91219")).llc, "91", 249))
+        assertEquals(2 to 1, PrintPick.llcScore(setOf("2207219"), "220", 249))
+        // "1" past ook voor in "10240", maar de rest lijkt niet op het totaal: telt niet.
+        assertEquals(0 to 0, PrintPick.llcScore(setOf("10240"), "1", 249))
+        // Zonder totaal en zonder /: niets (te los).
+        assertEquals(0 to 0, PrintPick.llcScore(setOf("10240"), "10", null))
+        // De printkiezer wordt zeker met het nummer en het totaal: M13 10, niet FDN 731.
+        val cands = listOf(
+            PrintPick.Cand("fdn", "fdn", "731", "uncommon", "2024", total = 291),
+            PrintPick.Cand("m13", "m13", "10", "rare", "2012", total = 249),
+        )
+        val p = PrintPick.pick(cands, listOf("Crusader of Odric", "TH &C1993-2012 Wuards of the Coast LLC 10240"))
+        assertEquals("m13", p?.cand?.id); assertTrue(p!!.sure)
+    }
 }

@@ -38,20 +38,21 @@ object PriceMovers {
                 if (oldUnit <= 0 && newUnit <= 0) null else Mover(p, e.finish, list.sumOf { it.first.quantity }, oldUnit, newUnit)
             }
 
-    /** De grootste stijging in geld over je eigen exemplaren; niets gestegen = geen winnaar. */
+    /** De grootste stijging per exemplaar; niets gestegen = geen winnaar. */
     fun winner(movers: List<Mover>): Mover? = top(movers, rising = true, n = 1).firstOrNull()
 
-    /** De grootste daling in geld over je eigen exemplaren; niets gedaald = geen verliezer. */
+    /** De grootste daling per exemplaar; niets gedaald = geen verliezer. */
     fun loser(movers: List<Mover>): Mover? = top(movers, rising = false, n = 1).firstOrNull()
 
     /**
-     * Top movers: de [n] kaarten die het meest stegen ([rising]) of daalden, gerangschikt op geld (verandering
-     * per stuk maal je aantal), niet op procenten: anders wint altijd bulk van €0,10 naar €0,30. Bij gelijke
-     * bedragen de grootste procentuele beweging eerst, dan op naam (vaste volgorde).
+     * Top movers: de [n] kaarten die het meest stegen ([rising]) of daalden, gerangschikt op geld per exemplaar
+     * (Mick 30 nov: één kopie, niet maal je aantal; anders lijkt 5× een kleine stijging even sterk als 1× een grote),
+     * niet op procenten: anders wint altijd bulk van €0,10 naar €0,30. Elke print en afwerking is een eigen regel.
+     * Bij gelijke bedragen de grootste procentuele beweging eerst, dan op naam (vaste volgorde).
      */
     fun top(movers: List<Mover>, rising: Boolean, n: Int = 20): List<Mover> =
-        movers.filter { if (rising) it.totalGain > 0.005 else it.totalGain < -0.005 }
-            .sortedWith(compareByDescending<Mover> { if (rising) it.totalGain else -it.totalGain }
+        movers.filter { if (rising) it.unitGain > 0.005 else it.unitGain < -0.005 }
+            .sortedWith(compareByDescending<Mover> { if (rising) it.unitGain else -it.unitGain }
                 .thenByDescending { Math.abs(it.pct) }.thenBy { it.print.name })
             .take(n)
 

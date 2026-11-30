@@ -106,7 +106,7 @@ class WinnerWidget : NgWidget() {
         val m = WidgetData.winner(c, s.currency)
         val title = ctx.getString(R.string.w_winner)
         val bmp = if (m == null) WidgetArt.cardTile(w, h, title, "", null, 0, null, null, false, ctx.getString(R.string.w_no_winner))
-        else WidgetArt.cardTile(w, h, title, m.print.name, "+" + Widgets.money(m.totalGain, s.currency), WidgetArt.GREEN,
+        else WidgetArt.cardTile(w, h, title, m.print.name, "+" + Widgets.money(m.unitGain, s.currency), WidgetArt.GREEN,
             if (m.quantity > 1) ctx.getString(R.string.w_copies, m.quantity) else null, Widgets.cardImage(ctx, c, m.print), s.privacy, null)
         return single(ctx, bmp, Widgets.open(ctx, 21) { i -> m?.let { i.putExtra(PriceWorker.EXTRA_OPEN_CARD, it.print.id) } })
     }

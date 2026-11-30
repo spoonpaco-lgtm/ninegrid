@@ -10,6 +10,9 @@ Kiora ziet alles wat in het water ligt: het hele camerabeeld.
 - Scanner zonder set: staat de naam niet op de naamregel maar wel als bestaande kaartnaam in een andere regel, dan zoekt de printkiezer daarmee (oranje). Testset: Exclude, Etchings of the Chosen, Throes of Chaos, Magic Missile.
 - Planeswalkers: losse getallen onderaan (loyalty) tellen niet meer als kaartnummer; alleen een nummer met zeldzaamheidsletter of /totaal (Aminatou en Tyvar Kell kregen nr 37).
 - Scanrapport: als er geen naam gevonden wordt, staat erbij welke twee namen op de letters het best pasten (om Tura Kennerüd uit te zoeken).
+- Top movers (Mick 30 nov): Winner en Loser of the Week/Day, de top 20 en de widget rangschikken op de verandering van één exemplaar, niet maal je aantal. Anders leek 5× een kleine stijging even sterk als 1× een grote. Elke print en foil blijft een eigen regel; hoeveel je er hebt staat klein ernaast.
+- Scanner, oude kaarten (tot ongeveer 2014): het nummer staat achter de copyright, "…Coast LLC 10/249", en werd gelezen als "10240" of "81249". Nu herkent de printkiezer het nummer en het settotaal (249 = M13); samen maken ze de print zeker, ook zonder ingevulde set (testset 30 en 31: M13 zonder set was 0 van 9 groen).
+- Scanner: een setcode met I in plaats van 1 ("MHI-EN") wordt MH1 als dat een bestaande set is; flavortekst ("Within minutes,") geldt niet meer als setcode met taal; een artiestennaam die aan de taal vastzit ("MHI-ENBSTIN") stoort niet meer als er een scheidingsteken staat (testset 28 en 29).
 
 NineGrid 0.9.19 – Jaya
 

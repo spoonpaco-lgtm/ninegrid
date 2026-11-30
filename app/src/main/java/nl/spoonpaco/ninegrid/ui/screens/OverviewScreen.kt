@@ -253,8 +253,8 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                                     Text("${top.print.setCode} ${top.print.collectorNumber}", fontSize = NgText.body, color = extra.subtle)
                                     Text(m(top.oldUnit) + " → " + m(top.newUnit) + "  (" + pct(top.pct) + ")", fontSize = NgText.body)
                                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp)) {
-                                        if (nl.spoonpaco.ninegrid.ui.components.LocalFx.current.on(nl.spoonpaco.ninegrid.domain.FxSet.SHIELDS)) nl.spoonpaco.ninegrid.ui.components.LoyaltyShield((if (rising) "+" else "−") + m(Math.abs(top.totalGain)), up = rising)
-                                        else Text((if (rising) "▲ +" else "▼ −") + m(Math.abs(top.totalGain)), fontSize = NgText.body, fontWeight = FontWeight.Bold, color = if (rising) NgColors.Synced else NgColors.Error)
+                                        if (nl.spoonpaco.ninegrid.ui.components.LocalFx.current.on(nl.spoonpaco.ninegrid.domain.FxSet.SHIELDS)) nl.spoonpaco.ninegrid.ui.components.LoyaltyShield((if (rising) "+" else "−") + m(Math.abs(top.unitGain)), up = rising)
+                                        else Text((if (rising) "▲ +" else "▼ −") + m(Math.abs(top.unitGain)), fontSize = NgText.body, fontWeight = FontWeight.Bold, color = if (rising) NgColors.Synced else NgColors.Error)
                                         if (top.quantity > 1) Text("  ·  " + nl.spoonpaco.ninegrid.ui.components.maskCount(stringResource(R.string.winner_copies, top.quantity), top.quantity), fontSize = NgText.body, color = extra.subtle)
                                     }
                                 }
@@ -271,7 +271,7 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                                         Text("${mv.print.setCode} ${mv.print.collectorNumber} · " + m(mv.oldUnit) + " → " + m(mv.newUnit) + (if (mv.quantity > 1) " · ×" + nl.spoonpaco.ninegrid.ui.components.maskCount(mv.quantity.toString(), mv.quantity) else ""), fontSize = NgText.caption, color = extra.subtle, maxLines = 1)
                                     }
                                     Column(horizontalAlignment = Alignment.End) {
-                                        Text((if (rising) "+" else "−") + m(Math.abs(mv.totalGain)), fontSize = NgText.body, fontWeight = FontWeight.Bold, color = if (rising) NgColors.Synced else NgColors.Error)
+                                        Text((if (rising) "+" else "−") + m(Math.abs(mv.unitGain)), fontSize = NgText.body, fontWeight = FontWeight.Bold, color = if (rising) NgColors.Synced else NgColors.Error)
                                         Text(pct(mv.pct), fontSize = NgText.caption, color = extra.subtle)
                                     }
                                 }

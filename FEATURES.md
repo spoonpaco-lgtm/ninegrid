@@ -28,7 +28,7 @@ Current version: **0.9.20 – Kiora**. Every version is named after a planeswalk
 - **Recognise by picture**: with a set entered, the scanner looks at the picture besides the text (image model on the phone, fingerprints per set, then offline). Helps with split cards, misread numbers and unreadable names; never makes a card green. **Download sets in advance** prepares the fingerprints for your whole collection.
 - **Card-by-card voting**: what the photo misses (set, number) is filled in with what several camera frames of the same card read.
 - **Review screen**: when there is something to check, the sure cards are folded away.
-- **Print picker**: without a set, the scanner picks the print from what is printed at the bottom of the card (offline).
+- **Print picker**: without a set, the scanner picks the print from what is printed at the bottom of the card (offline), also on old cards with the number after "LLC" (like 10/249).
 - **Collect scan reports** (Developer): share many scans in one zip; **testset for single cards**.
 - **Filter and sort in one panel**: **Price per card** filter, sorting both ways, **save combinations** under a name.
 - **Booster screen**: see what was in a booster; **delete** boosters (one, several, per box or all), with or without the cards, undoable.
@@ -72,7 +72,7 @@ Current version: **0.9.20 – Kiora**. Every version is named after a planeswalk
 - Prices from **Cardmarket (EUR)** or **TCGplayer (USD)** via Scryfall, refreshed daily in the background.
 - **Value over time** from day one, per line: total, sets, decks, a single deck or set; also the **price movement** without additions and removals. The axis follows the values (small changes show) and the number of cards runs along as a second line.
 - A **Line | Pie** switch at the chart: how things are divided right now by set, rarity or deck. On the card screen a collapsible **Price history** block per card.
-- **Top movers**: your biggest risers and fallers per day or week, by money (Winner and Loser of the Week on top, with a glow-and-blood or stamp effect).
+- **Top movers**: your biggest risers and fallers per day or week, by money per copy (Winner and Loser of the Week on top, with a glow-and-blood or stamp effect).
 - **Breakout** alert: a card you own rises at least €3 and 25% in a day.
 - Alert on a **ban or reprint**: a card you own is banned, restricted or allowed again in a format of your decks, or comes out again in a new set (already during spoilers), with what you have and what it is worth.
 - Price movements as loyalty shields (▲ +6 / ▼ −3).
