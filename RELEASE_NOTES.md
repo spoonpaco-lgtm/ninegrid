@@ -1,3 +1,10 @@
+NineGrid 0.9.20.2 – Kiora
+
+Reparaties na de testset met 0.9.20.1 (326 van 351 goed, groen maar fout 0).
+
+- Scanner: de oude grove plaatjesvergelijking (24×33) ging over de keuze van de printkiezer heen. Testset blad 1: de printkiezer las en koos The Eternal Wanderer ONE 335, de vergelijking maakte er 422 van. Heeft de printkiezer gekozen, dan blijft die keuze staan.
+- Scanner: een kaartnaam over twee regels ("Elixir" + "of Immortality") wordt eerst samen geprobeerd, langste naam eerst. Elixir of Immortality werd de losse kaart Elixir (FIN).
+
 NineGrid 0.9.20.1 – Kiora
 
 Reparaties na de testset van 30 nov (na de patch: groen 241 → 252, maar 3 nieuwe fouten, allemaal oranje).

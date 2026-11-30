@@ -581,7 +581,13 @@ class Repository(
             if (q0.id != null) return@map q0
             // Alleen de naam bovenaan de kaart wordt verbeterd; andere regels tellen alleen als ze letterlijk een kaartnaam zijn.
             val fixedName = q0.name?.let { n -> kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { c.correctName(n) } ?: n }
-            val alts = if (c.namesLoaded) q0.altNames.filter { c.isExactName(it) } else emptyList()
+            // 30 nov: een naam over twee regels ("Elixir" + "of Immortality and your graveyard") eerst samen proberen,
+            // langste kaartnaam eerst; anders werd het de losse kaart "Elixir" (FIN).
+            val joined = if (!c.namesLoaded) emptyList() else q0.altNames.zipWithNext().mapNotNull { (a, b) ->
+                val words = b.trim().split(Regex("""\s+"""))
+                (words.size downTo 1).asSequence().map { k -> a.trim() + " " + words.take(k).joinToString(" ") }.firstOrNull { c.isExactName(it) }
+            }
+            val alts = joined + (if (c.namesLoaded) q0.altNames.filter { c.isExactName(it) } else emptyList())
             var q = q0.copy(name = fixedName ?: q0.name, altNames = alts)
             // 0.9.17: geen set (niet opgegeven, niet gelezen): de printkiezer vergelijkt alle prints met deze naam
             // (offline database) met de voetregel. Zonder offline database of zonder bewijs: zoals vroeger.

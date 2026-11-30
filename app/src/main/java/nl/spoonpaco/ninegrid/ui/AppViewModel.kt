@@ -518,6 +518,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                 val photo = crops[item.key]?.asAndroidBitmap() ?: return@forEachIndexed
                 val q = item.query
                 if (q.collectorNumber != null && card.collectorNumber.equals(q.collectorNumber, true)) return@forEachIndexed
+                // 30 nov: de printkiezer koos al op de voetregel: deze grove plaatjesvergelijking gaat daar niet overheen
+                // (testset blad 1: printkiezer las en koos The Eternal Wanderer 335, hier werd het toch 422).
+                queries.getOrNull(i)?.let { pq -> if (pq.printWhy != null && pq.id == card.id) return@forEachIndexed }
                 val cands = repo.printCandidates(card.name, q.setCode ?: card.set)
                 if (cands.size < 2) return@forEachIndexed
                 runCatching {
