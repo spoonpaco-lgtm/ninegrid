@@ -73,3 +73,15 @@ Testset met 32 bladen (351 vakken) en 28 losse kaarten, als galerijfoto met de s
 - Losse kaarten: 27 van 28 goed, groen maar fout 0, oranje maar goed 4 (fout: Island FDN 284 → TMT 254).
 - Nieuwe bladen: 25 RTR 8/9 (Treasured Find → Arrest RTR 3, oranje), 26 DOM 9/9, 27 GRN 8/9 (Flower // Flourish niet gevonden), 28 gemengd 7/9 (Jayemdae Tome → 30A 548, Universal Automaton → J22 803; geen set gelezen), 29 gemengd 8/9 (Etchings of the Chosen niet gevonden), 30 en 31 M13 9/9, 32 M20 9/9.
 - Let op: Testset draaien vult de set uit de mapnaam in. Blad 31 ("M13-crusader") draait dus mét set M13 en meet de LLC-fix voor bladen zonder set niet; alleen de gemengde bladen (19, 20, 24, 28, 29) draaien zonder set.
+
+## Na de patch: 0.9.20 (30 nov 16:19) en 0.9.20.1 (30 nov 18:59)
+
+| | vóór patch | 0.9.20 na patch | 0.9.20.1 |
+|---|---|---|---|
+| Helemaal goed | 325 (92,6%) | 324 (92,3%) | 326 (92,9%) |
+| Groen | 241 (68,7%) | 252 (71,8%) | 252 (71,8%) |
+| Oranje maar goed | 84 | 72 | 74 |
+| Niet gevonden | 18 | 20 | 15 |
+| Groen maar fout | 0 | 0 | 0 |
+
+0.9.20.1: Magic Missile en Throes of Chaos weer goed (oranje). Vier vakken van niet gevonden naar gevonden met de verkeerde print of kaart (oranje): Shock → MSC 809, Etchings of the Chosen → LCC 269, Jayemdae Tome → 30A 251, Elixir of Immortality → Elixir (FIN 256, andere kaart: losse regel "Elixir" is ook een kaartnaam). The Eternal Wanderer blad 1: printkiezer las 335 en koos 335 ("gelezen 335"), toch eindigt het als ONE 422: iets ná de printkiezer overschrijft de keuze (nog uitzoeken).
