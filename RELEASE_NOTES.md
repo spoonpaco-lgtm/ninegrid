@@ -1,3 +1,9 @@
+NineGrid 0.9.20.3 – Kiora
+
+Alleen meten, de scanner kiest nog precies zoals 0.9.20.2 (Mick 1 dec: eerst meten welke bron de print het best kiest).
+
+- Testset draaien: bij elk vak met meerdere prints van die naam in de set staat wat elke bron koos: de tekst (nummer precies gelezen, op één teken na, of geen nummer), de oude grove plaatjesvergelijking (24×33), het nieuwe plaatje (vingerafdrukken) en wat de app liet staan, met het juiste nummer. Bovenaan per bron hoe vaak die gelijk had, ook als twee bronnen het eens zijn.
+
 NineGrid 0.9.20.2 – Kiora
 
 Reparaties na de testset met 0.9.20.1 (326 van 351 goed, groen maar fout 0).

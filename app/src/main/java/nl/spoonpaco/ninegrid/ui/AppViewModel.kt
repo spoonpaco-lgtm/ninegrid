@@ -226,6 +226,17 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     /** Per gescande kaart: waarom de printkiezer deze print koos (scanrapport). */
     private val printWhy = java.util.concurrent.ConcurrentHashMap<Int, String>()
     fun printWhyFor(key: Int): String? = printWhy[key]
+
+    /**
+     * Meting printkeuze (1 dec, Mick: "bouw"): per vak met meerdere prints van die naam in de set wat elke bron koos.
+     * Alleen tijdens Testset draaien ([measurePrints]); verandert niets aan de keuze zelf.
+     * [text]: nummer na opzoeken (printkiezer of opzoeken), [textHow]: "=" precies gelezen, "~" op één teken na, "-" geen nummer;
+     * [oldPic]: de grove 24×33-vergelijking; [newPic]: de vingerafdrukken (printChoice); [final]: wat de app liet staan.
+     */
+    data class PrintVotes(val text: String?, val textHow: String, val oldPic: String?, val newPic: String?, val newPicUsable: Boolean, val final: String?, val count: Int)
+    var measurePrints = false
+    private val printVotes = mutableMapOf<Int, PrintVotes>()
+    fun printVotesFor(key: Int): PrintVotes? = printVotes[key]
     var lastFilledFromFrames = 0
     /** Dit hele blad is foil. */
     var scanFoil by mutableStateOf(false)
@@ -513,6 +524,23 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             val tImages = System.currentTimeMillis()
             // Twijfel over de print (nummer niet gelezen of anders)? Vergelijk jouw foto met de prints met die naam
             // uit de setlijst op de telefoon. Alleen als er echt meer dan één print is.
+            // Meting: wat de tekst (printkiezer/opzoeken) koos en wat de oude vergelijking zou kiezen, vóór die iets verandert.
+            val measuredText = mutableMapOf<Int, Pair<String, String>>()
+            val measuredOld = mutableMapOf<Int, String?>()
+            if (importSource == ImportSource.SCAN && measurePrints) todo.forEachIndexed { i, item ->
+                val card = found[i] ?: return@forEachIndexed
+                val pq = queries.getOrNull(i)
+                val q = item.query
+                val how = when {
+                    pq?.printNumberExact == true || (q.collectorNumber != null && card.collectorNumber.equals(q.collectorNumber, true)) -> "="
+                    pq?.printWhy != null && pq.id == card.id && pq.printWhy.contains("nr ~") -> "~"
+                    else -> "-"
+                }
+                measuredText[item.key] = card.collectorNumber to how
+                val cands = repo.printCandidates(card.name, q.setCode ?: card.set)
+                val photo = crops[item.key]?.asAndroidBitmap()
+                if (cands.size >= 2 && photo != null) measuredOld[item.key] = runCatching { matcher.best(photo, cands.map { it.image })?.let { cands[it].number } }.getOrNull()
+            }
             if (importSource == ImportSource.SCAN) todo.forEachIndexed { i, item ->
                 val card = found[i] ?: return@forEachIndexed
                 val photo = crops[item.key]?.asAndroidBitmap() ?: return@forEachIndexed
@@ -620,6 +648,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
                                     useCard = it; picNote = str(R.string.scan_picture_print, pp.number)
                                 }
                             } else if (use) picNote = str(R.string.scan_picture_print, pp.number)
+                        }
+                    }
+                    // Meting printkeuze: ook het nieuwe plaatje, los van de voorwaarden hierboven.
+                    if (measurePrints && scan && card != null && setForPic != null) {
+                        val n = repo.printCandidates(card.name, setForPic).size
+                        if (n > 1) {
+                            val pp = pic?.let { pg -> runCatching { c.fingerprints.printChoice(setForPic, pg, card.name) }.getOrNull() }
+                            val (t, how) = measuredText[item.key] ?: (card.collectorNumber to "-")
+                            printVotes[item.key] = PrintVotes(t, how, measuredOld[item.key], pp?.number, pp?.usable == true, useCard?.collectorNumber, n)
                         }
                     }
                     val baseLabel = if (guessedPrint) pending[idx].label + " · " + str(R.string.scan_guessed_print)

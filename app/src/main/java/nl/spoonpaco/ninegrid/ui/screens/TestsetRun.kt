@@ -39,6 +39,9 @@ internal suspend fun runTestset(ctx: Context, tree: Uri, vm: AppViewModel, progr
     val t0 = System.currentTimeMillis()
     val failsBefore = vm.repo.scryfall.failures
     val prevSet = vm.scanSet
+    // Meting printkeuze (1 dec): per vak met meerdere prints in de set wat tekst, oud plaatje en nieuw plaatje kozen.
+    val votes = mutableListOf<Pair<String, Pair<String, AppViewModel.PrintVotes>>>()
+    withContext(Dispatchers.Main) { vm.measurePrints = true }
     try {
         for (dir in dirs) {
             // Zoals Mick de app gebruikt: de set van het blad is ingevuld (mapnaam NN-SET-…); een gemengd blad heeft er geen.
@@ -103,6 +106,10 @@ internal suspend fun runTestset(ctx: Context, tree: Uri, vm: AppViewModel, progr
                     }
                     total++
                     if (v.ok) { ok++; good++ }
+                    // Printkeuze meten: alleen als de naam goed is en het juiste nummer bekend.
+                    if (!e.empty && e.number != null && v.nameOk && item != null) vm.printVotesFor(item.key)?.let { pv ->
+                        votes += "${dir.name}/$fname vak $slot (${p?.name})" to (e.number to pv)
+                    }
                     if (!e.empty && item?.pictureName != null) {
                         val pv = TestsetScore.judge(e, item.pictureName, folderSet.ifBlank { null }, item.pictureNumber, false)
                         picTotal++
@@ -180,6 +187,7 @@ internal suspend fun runTestset(ctx: Context, tree: Uri, vm: AppViewModel, progr
             }
         }
     } finally {
+        withContext(Dispatchers.Main) { vm.measurePrints = false }
         withContext(Dispatchers.Main) { if (vm.pending.isNotEmpty()) vm.clearPending(); vm.scanSet = prevSet }
     }
     val secs = (System.currentTimeMillis() - t0) / 1000
@@ -203,9 +211,26 @@ internal suspend fun runTestset(ctx: Context, tree: Uri, vm: AppViewModel, progr
             appendLine("  marge goed gem ${avg(picRightMargins)} (laagste ${lo(picRightMargins)}) · fout gem ${avg(picWrongMargins)} (hoogste ${hi(picWrongMargins)})")
             appendLine("  grenzen nu: score ${nl.spoonpaco.ninegrid.domain.PictureIndex.MIN_SCORE} en marge ${nl.spoonpaco.ninegrid.domain.PictureIndex.MIN_MARGIN} · sets: ${picSets.joinToString(", ")}")
         } else appendLine("Plaatje: niet gebruikt (uit in Instellingen → Scannen, geen beeldmodel in deze build, of geen vingerafdrukken).")
+        if (votes.isNotEmpty()) {
+            fun same(a: String?, b: String) = a != null && a.trimStart('0').equals(b.trimStart('0'), true)
+            fun count(f: (String, AppViewModel.PrintVotes) -> Boolean?) = votes.mapNotNull { (_, ev) -> f(ev.first, ev.second) }.let { l -> "${l.count { it }} van ${l.size}" }
+            appendLine("Printkeuze (vakken met meerdere prints van die naam in de set, naam goed): ${votes.size} vakken")
+            appendLine("  app (wat bleef staan): ${count { e, v -> same(v.final, e) }}")
+            appendLine("  tekst: nummer precies gelezen ${count { e, v -> if (v.textHow == "=") same(v.text, e) else null }} · op één teken na ${count { e, v -> if (v.textHow == "~") same(v.text, e) else null }} · geen nummer ${count { e, v -> if (v.textHow == "-") same(v.text, e) else null }}")
+            appendLine("  oud plaatje (24×33): ${count { e, v -> v.oldPic?.let { same(it, e) } }} · nieuw plaatje: ${count { e, v -> v.newPic?.let { same(it, e) } }} (bruikbaar volgens de grenzen: ${count { e, v -> if (v.newPicUsable) same(v.newPic, e) else null }})")
+            appendLine("  eens: tekst = en nieuw plaatje ${count { e, v -> if (v.textHow == "=" && v.newPic != null && same(v.newPic, v.text ?: "")) same(v.text, e) else null }} · tekst en oud plaatje ${count { e, v -> if (v.oldPic != null && same(v.oldPic, v.text ?: "")) same(v.text, e) else null }} · oud en nieuw plaatje ${count { e, v -> if (v.oldPic != null && v.newPic != null && same(v.oldPic, v.newPic)) same(v.oldPic, e) else null }}")
+            appendLine("  (\"x van y\" = hoe vaak die bron het juiste nummer had, van de keren dat hij iets koos)")
+        }
         if (galleryTotal > 0) appendLine("Met kader.txt (alleen bladen met dat bestand): $galleryOk van $galleryTotal goed · groen maar fout: $gallerySureWrong")
         appendLine("Met de set van de mapnaam ingevuld, zoals jij de app gebruikt. Als galerijfoto (zonder kader), wat op 18 nov overeenkwam met de camera. Bij een fout staat erbij wat de scanner las. Namen tellen goed bij 80% gelijkenis. Heeft internet nodig voor kaarten die de offline database niet kent.")
         append(body)
+        if (votes.isNotEmpty()) {
+            appendLine("\n== printkeuze per vak (juist · tekst · oud plaatje · nieuw plaatje · app)")
+            for ((where, ev) in votes) {
+                val (e, v) = ev
+                appendLine("$where: juist $e · tekst ${v.text ?: "-"} (${v.textHow}) · oud ${v.oldPic ?: "-"} · nieuw ${v.newPic ?: "-"}${if (v.newPicUsable) "" else " (onder de grens)"} · app ${v.final ?: "-"} · ${v.count} prints")
+            }
+        }
         if (sTotal > 0) { appendLine("\n== $SINGLES (zoals kaart voor kaart; zonder het stemmen over camerabeelden)"); append(sBody) }
     }
 }

@@ -291,6 +291,11 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 - Oorzaak Eternal Wanderer 422: de oude 24×33-plaatjesvergelijking in `AppViewModel.resolveAll` (na `repo.resolve`) koos een andere print als er geen nummer gelezen was, ook als de printkiezer al gekozen had. Nu overgeslagen als `printWhy` gezet is en de id gelijk is. Mogelijk ook de oorzaak van Bedrock Tortoise 176 → 378 (daar koos de printkiezer niet; nog na te kijken).
 - Naam over twee regels: `preResolve` probeert aaneengesloten altNames (langste kaartnaam eerst) vóór de losse.
 
+### 1q. 0.9.20.3 Kiora: meting printkeuze (Mick 1 dec "bouw", nog niet uitgebracht)
+
+- Testset 0.9.20.2 (30 nov 22:50): 326/351, groen 252, groen maar fout 0. Eternal Wanderer goed (335). Elixir: naam goed, print SLD 1634 i.p.v. DDF 62 (geen set/nummer). Nieuw fout: Akawalli blad 23 (gelezen 278, printkiezer 298 op één teken na, de oude plaatjesvergelijking corrigeerde eerder naar 220; nu overgeslagen).
+- Mick 1 dec: "hoe weet jij dat het nummer goed is?" — niet: twee gevallen zijn te weinig. Eerst meten: `AppViewModel.PrintVotes` / `measurePrints` (alleen tijdens Testset draaien) legt per vak met meerdere prints vast wat tekst (=, ~, -), oud plaatje (24×33, `ImageMatch`), nieuw plaatje (`printChoice`) en de app kozen; testset telt per bron en per combinatie. Daarna de regel kiezen (vermoedelijk: twee bronnen eens wint, oneens blijft oranje met beide prints ter keuze). De lokale WIP "alleen overslaan bij een precies nummer" is weggegooid.
+
 ### 2. Kleine verbeteringen (nog geen versie)
 
 - Scannen, kaart voor kaart: 39a (set van de vorige kaart als aanname) is door Mick afgewezen, 17 nov: scannen wordt er trager van; een set telt alleen als de gebruiker hem zelf opgeeft. 39c gebouwd in 0.9.15 (zie 1i-scan).
