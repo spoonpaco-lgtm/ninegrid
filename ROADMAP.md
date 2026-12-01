@@ -300,6 +300,12 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 ### 2. Kleine verbeteringen (nog geen versie)
 
 - Scannen, kaart voor kaart: 39a (set van de vorige kaart als aanname) is door Mick afgewezen, 17 nov: scannen wordt er trager van; een set telt alleen als de gebruiker hem zelf opgeeft. 39c gebouwd in 0.9.15 (zie 1i-scan).
+- **Back-up: kiezen wat je terugzet, fijner (Mick 1 dec, wacht op startsein).** Bestaat al grotendeels: boosters (met boxen en kaarten) zitten sinds 0.9.1 in de back-up, en bij Terugzetten kies je delen (`BackupPart`: collectie, decks, historie, verlanglijst, boosters, vrienden, instellingen; dialoog in `MoreScreens.kt` ~r. 750, uitvoering in `Repository.restoreBackup`). Nog te doen:
+  - "Historie en prijshistorie" splitsen in **waardegrafiek** (`snapshots` + `moments`) en **prijshistorie per kaart** (`prices`), zodat je alleen prijsgegevens kunt terugzetten.
+  - De samenvatting bij opslaan en terugzetten (`AppViewModel.backupSummary`) noemt ook boosters en verlanglijst, zodat zichtbaar is dat ze erin zitten.
+  - Per deel kiezen tussen **vervangen** (nu) en **aanvullen**: bij prijshistorie de punten uit de back-up erbij zonder nieuwere te wissen; bij boosters ontbrekende boosters erbij. (Voorstel; Mick moet nog kiezen.)
+  - Bewaarde filtercombinaties ook in de back-up (stond al op de lijst).
+  - Teksten NL/EN in `strings.xml`, handleiding.
 - **Oude 24×33-plaatjesvergelijking nakijken** (`AppViewModel.resolveAll`, na `repo.resolve`): kiest een andere print zonder gelezen nummer; vermoedelijk oorzaak van Bedrock Tortoise LCI 176 → 378. Meten of hij vaker goed dan fout kiest, anders uitzetten (wacht op startsein).
 - **Foil herkennen op het beeld** (uit de scans van 27 nov): Veilborn Ghoul (M13, testset 30/31 vak 8) is foil maar werd niet als foil gezet. Geen fout van de scanner: foil wordt alleen herkend aan de ★ in de voetregel (sinds ~2020) of door een tik van Mick; oude kaarten hebben geen ★. Herkennen aan de glans op de foto is een nieuwe functie (eerst meten met de testset; wacht op startsein).
 - Prijshistorie ophalen uit MTGJSON (tot 90 dagen terug): formaat en Cardmarket-waarde zijn nog niet nagekeken, en Mick heeft het nog niet bevestigd.
