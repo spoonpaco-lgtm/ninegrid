@@ -641,7 +641,7 @@ class Repository(
                 if (same.size > 1 && same.none { it.number.equals(q.collectorNumber, true) }) {
                     val cands = same.map { nl.spoonpaco.ninegrid.domain.PrintPick.Cand(it.id, set, it.number, it.rarity) }
                     nl.spoonpaco.ninegrid.domain.PrintPick.pick(cands, q0.lines, extraSets = listOf(set), extraNumbers = listOfNotNull(q.collectorNumber))
-                        ?.let { p -> q = q.copy(id = p.cand.id, printWhy = "in set $set · " + p.why) }
+                        ?.let { p -> q = q.copy(id = p.cand.id, printNumberExact = p.numberExact, printWhy = "in set $set · " + p.why) }
                 }
             }
             q
@@ -673,7 +673,7 @@ class Repository(
         val totals = if (!oldFrame) emptyMap() else prints.map { it.set }.distinct().associateWith { s -> off.setTotal(s) }
         val cands = prints.map { nl.spoonpaco.ninegrid.domain.PrintPick.Cand(it.id, it.set, it.collectorNumber, it.rarity, it.releasedAt.take(4), it.typeLine.startsWith("Basic Land"), totals[it.set]) }
         val p = nl.spoonpaco.ninegrid.domain.PrintPick.pick(cands, q.lines, extraNumbers = listOfNotNull(q.collectorNumber)) ?: return q
-        return q.copy(id = p.cand.id, printSure = p.sure, printWhy = p.why)
+        return q.copy(id = p.cand.id, printSure = p.sure, printNumberExact = p.numberExact, printWhy = p.why)
     }
 
     /** De sets waar je kaarten van hebt (collectie en decks, geen proxies), voor Sets vooraf downloaden. */

@@ -19,7 +19,8 @@ object PrintPick {
      * [llc]: wat er achter "LLC" in de copyrightregel van oude kaarten staat ("10/249", vaak zonder / gelezen: "81249").
      */
     data class Footer(val numbers: Set<String>, val sets: Set<String>, val rarity: Char?, val year: String?, val loose: Set<String> = emptySet(), val llc: Set<String> = emptySet())
-    data class Pick(val cand: Cand, val sure: Boolean, val score: Double, val why: String)
+    /** [numberExact]: het nummer van de gekozen print stond precies in de voetregel. */
+    data class Pick(val cand: Cand, val sure: Boolean, val score: Double, val why: String, val numberExact: Boolean = false)
 
     private const val LANGS = "EN|DE|FR|IT|ES|PT|JA|JP|KO|RU|ZH|CS|CT|PH"
     // "C 0139", "CO098", "C O16S", "U0146", "R O122": zeldzaamheidsletter met 3 of 4 tekens die cijfers moeten zijn.
@@ -134,7 +135,7 @@ object PrintPick {
         val read = (nums + f.loose + f.llc).take(4).joinToString(",")
         val why = "set ${listOf("-", "~", "=")[best.set]} nr ${listOf("-", "~", "=")[best.nr]} · ${"%.1f".format(java.util.Locale.ROOT, best.total)} tegen ${"%.1f".format(java.util.Locale.ROOT, second.coerceAtLeast(0.0))}" +
             (if (read.isNotEmpty()) " · gelezen $read" else "")
-        return Pick(best.c, sure, best.total, why)
+        return Pick(best.c, sure, best.total, why, best.nr == 2)
     }
 
     /**

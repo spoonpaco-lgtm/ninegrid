@@ -157,6 +157,8 @@ data class CardQuery(
     val nameFromLine: Boolean = false,
     /** 0.9.17: de printkiezer vond set en nummer duidelijk in de voetregel (telt als gelezen set en nummer). */
     val printSure: Boolean = false,
+    /** De printkiezer vond het nummer van zijn keuze precies in de voetregel (voor de meting printkeuze). */
+    val printNumberExact: Boolean = false,
     /** Waarom de printkiezer deze print koos (voor het scanrapport). */
     val printWhy: String? = null,
     /** Het gelezen nummer is ruis (hoort niet bij deze naam, zie NumberNoise): telt niet mee voor groen of oranje. */
