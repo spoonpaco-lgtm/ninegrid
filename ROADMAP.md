@@ -303,7 +303,14 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 - **Back-up: kiezen wat je terugzet, fijner (Mick 1 dec, wacht op startsein).** Bestaat al grotendeels: boosters (met boxen en kaarten) zitten sinds 0.9.1 in de back-up, en bij Terugzetten kies je delen (`BackupPart`: collectie, decks, historie, verlanglijst, boosters, vrienden, instellingen; dialoog in `MoreScreens.kt` ~r. 750, uitvoering in `Repository.restoreBackup`). Nog te doen:
   - "Historie en prijshistorie" splitsen in **waardegrafiek** (`snapshots` + `moments`) en **prijshistorie per kaart** (`prices`), zodat je alleen prijsgegevens kunt terugzetten.
   - De samenvatting bij opslaan en terugzetten (`AppViewModel.backupSummary`) noemt ook boosters en verlanglijst, zodat zichtbaar is dat ze erin zitten.
-  - Per deel kiezen tussen **vervangen** (nu) en **aanvullen**: bij prijshistorie de punten uit de back-up erbij zonder nieuwere te wissen; bij boosters ontbrekende boosters erbij. (Voorstel; Mick moet nog kiezen.)
+  - **Bij elk deel kiezen: vervangen of aanvullen** (Mick 1 dec). Vervangen = zoals nu. Aanvullen, voorstel per deel (dubbelingen voorkomen, wat er al staat wint):
+    - Collectie: alleen regels die er nog niet zijn (zelfde print, afwerking, taal en plek); bestaat de regel al, dan niet optellen. *Open vraag aan Mick: bij een verschillend aantal de back-up of de telefoon laten winnen?*
+    - Decks: decks met een naam die nog niet bestaat; zelfde naam = overslaan (geen tweede deck).
+    - Waardegrafiek en prijshistorie: punten per dag/kaart erbij, wat er al is blijft staan.
+    - Verlanglijst, boosters (met boxen), vrienden: alleen wat ontbreekt.
+    - Instellingen: alleen vervangen (aanvullen heeft geen zin: elke instelling heeft al een waarde) — of alleen instellingen die nooit gewijzigd zijn; voorstel: alleen vervangen.
+    - Wijzigingslog: bij aanvullen blijft het log van de telefoon; wat erbij komt is niet ongedaan te maken (melden in het venster).
+    - Venster: per vinkje een keuze Vervangen | Aanvullen (standaard Aanvullen voor historie/prijzen, Vervangen voor de rest?).
   - Bewaarde filtercombinaties ook in de back-up (stond al op de lijst).
   - Teksten NL/EN in `strings.xml`, handleiding.
 - **Oude 24×33-plaatjesvergelijking nakijken** (`AppViewModel.resolveAll`, na `repo.resolve`): kiest een andere print zonder gelezen nummer; vermoedelijk oorzaak van Bedrock Tortoise LCI 176 → 378. Meten of hij vaker goed dan fout kiest, anders uitzetten (wacht op startsein).
