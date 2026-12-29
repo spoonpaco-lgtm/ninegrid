@@ -8,7 +8,7 @@ Current version: **0.9.20 – Kiora**. Every version is named after a planeswalk
 
 - **A whole binder page in one photo, with its place.** Nine cards per photo, and every card is filed at its binder, page and slot straight away.
 - **Undo everything.** Every change can be reverted, even a whole import or a whole deck.
-- **Price movement separate from what you add.** The chart shows how much your collection rose or fell because of prices, not because you bought more cards.
+- **Price movement separate from what you add.** The chart shows how much your collection rose or fell because of prices, not because you bought more cards, in percent like a share price.
 - **A trade match based on your decks.** Not just "you want X, they have X": NineGrid works out which of a friend's cards actually improve your decks, and the other way round, with prices.
 - **Sharing without an account.** A small file by WhatsApp or e-mail is enough; exports from other apps work too, for friends without NineGrid.
 - **Deck suggestions from your own collection.** What to add and what to cut, based on what the deck lacks, with your own rules (tribe, maximum bracket, splash). You review every swap first.

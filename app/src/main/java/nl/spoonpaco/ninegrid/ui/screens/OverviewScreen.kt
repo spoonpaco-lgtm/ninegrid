@@ -329,10 +329,23 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                 // Alleen opnieuw uitrekenen als de gegevens of de keuzes veranderen.
                 val series = remember(snaps, moments, lines, cur, settings.chartMetric, settings.chartRange, latestLabel) { lines.mapIndexed { i, key ->
                     if (byGain) {
-                        // Koers: optellen vanaf €0 op de eerste dag in beeld; alleen dagen waarvan de koers bekend is.
-                        var sum = 0.0
-                        val g = snaps.filter { it.key == key && it.gainEur != null && noon(it.day) >= from }.sortedBy { it.day }
-                        val pts = g.mapIndexed { j, sn -> if (j > 0) sum += (if (cur == "USD") sn.gainUsd else sn.gainEur) ?: 0.0; noon(sn.day) to sum }
+                        // Prijsbeweging in procenten (Mick 29 dec): per dag de koerswinst gedeeld door de waarde van de dag ervoor,
+                        // aan elkaar geketend, zoals een beurskoers. Kaarten erbij of eraf tellen niet. De lijn begint op 0% de
+                        // dag vóór de eerste dag in beeld, zodat ook de beweging van die eerste dag meetelt (bij 1 dag stond er
+                        // anders altijd 0).
+                        val all = snaps.filter { it.key == key }.sortedBy { it.day }
+                        val g = all.filter { it.gainEur != null && noon(it.day) >= from }
+                        var index = 1.0
+                        val pts = mutableListOf<Pair<Long, Double>>()
+                        for (sn in g) {
+                            val prev = all.lastOrNull { it.day < sn.day } ?: continue
+                            val base = if (cur == "USD") prev.usd else prev.eur
+                            val gain = (if (cur == "USD") sn.gainUsd else sn.gainEur) ?: continue
+                            if (base <= 0.0) continue
+                            if (pts.isEmpty()) pts += (noon(sn.day) - dayMs) to 0.0
+                            index *= 1.0 + gain / base
+                            pts += noon(sn.day) to (index - 1.0) * 100.0
+                        }
                         return@mapIndexed Series(key, labelOf(key, latestLabel[key]), LINE_COLORS[i % LINE_COLORS.size], pts)
                     }
                     val sheetUntil = snaps.filter { it.key == key && isSheet(it) }.maxOfOrNull { noon(it.day) }
@@ -409,11 +422,13 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                     val pctBase = series.firstOrNull()?.points?.minByOrNull { it.first }?.second?.takeIf { it > 0.0 }
                     val usePct = hideMoney && priv.percent && byValue && pctBase != null
                     fun pctText(v: Double) = String.format(java.util.Locale.getDefault(), "%+.1f%%", (v / pctBase!! - 1.0) * 100.0)
+                    // Prijsbeweging staat al in procenten (geen bedrag, dus ook zichtbaar in de privacymodus).
+                    fun gainText(v: Double) = String.format(java.util.Locale.getDefault(), if (kotlin.math.abs(v) < 10) "%+.2f%%" else "%+.1f%%", v)
                     HistoryChart(
                         series = series, fromDay = from, toDay = maxOf(now, from + 60_000), showTime = days in 1..7,
                         // In het kader het precieze bedrag; langs de as zoveel decimalen als de stap tussen de lijnen vraagt.
-                        formatY = { v -> if (hideMoney && (byValue || byGain)) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + Money.format(kotlin.math.abs(v), cur) else if (byValue) Money.format(v, cur) else v.toInt().toString() },
-                        formatAxis = { v, step -> if (hideMoney && (byValue || byGain)) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + axisMoney(kotlin.math.abs(v), step, cur) else if (byValue) axisMoney(v, step, cur) else v.toInt().toString() },
+                        formatY = { v -> if (byGain) gainText(v) else if (hideMoney && byValue) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + Money.format(kotlin.math.abs(v), cur) else if (byValue) Money.format(v, cur) else v.toInt().toString() },
+                        formatAxis = { v, step -> if (byGain) gainText(v) else if (hideMoney && byValue) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + axisMoney(kotlin.math.abs(v), step, cur) else if (byValue) axisMoney(v, step, cur) else v.toInt().toString() },
                         secondary = if (hideCounts) null else countSeries,
                         gapMs = 36L * 3600 * 1000,
                         formatX = { ms, withTime -> if (withTime) nl.spoonpaco.ninegrid.domain.Dates.dateTime(ms, settings.dateStyle) else nl.spoonpaco.ninegrid.domain.Dates.date(ms, settings.dateStyle) },

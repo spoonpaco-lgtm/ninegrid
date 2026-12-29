@@ -297,6 +297,10 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 - Testset 0.9.20.2 (30 nov 22:50): 326/351, groen 252, groen maar fout 0. Eternal Wanderer goed (335). Elixir: naam goed, print SLD 1634 i.p.v. DDF 62 (geen set/nummer). Nieuw fout: Akawalli blad 23 (gelezen 278, printkiezer 298 op één teken na, de oude plaatjesvergelijking corrigeerde eerder naar 220; nu overgeslagen).
 - Mick 1 dec: "hoe weet jij dat het nummer goed is?" — niet: twee gevallen zijn te weinig. Eerst meten: `AppViewModel.PrintVotes` / `measurePrints` (alleen tijdens Testset draaien) legt per vak met meerdere prints vast wat tekst (=, ~, -), oud plaatje (24×33, `ImageMatch`), nieuw plaatje (`printChoice`) en de app kozen; testset telt per bron en per combinatie. Daarna de regel kiezen (vermoedelijk: twee bronnen eens wint, oneens blijft oranje met beide prints ter keuze). De lokale WIP "alleen overslaan bij een precies nummer" is weggegooid.
 
+### 1r. 0.9.21 Ral (Mick 29 dec "doe het zoals het voorstel", nog niet uitgebracht)
+
+- Grafiek Prijsbeweging: bij 1D altijd 0 en elke periode begon op € 0 (de beweging van de eerste dag in beeld viel weg, `OverviewScreen.kt`). Nu in procenten (gekozen uit 4 opties: 1 = eerste dag meetellen, 3 = procenten; niet 2 = beginnen bij de waarde, niet 4 = schakelaar): per dag `gainEur` / waarde van de dag ervoor, geketend; ankerpunt 0% een dag vóór de eerste dag in beeld. Naam Ral gekozen door Claude (Mick mag hem veranderen).
+
 ### 2. Kleine verbeteringen (nog geen versie)
 
 - Scannen, kaart voor kaart: 39a (set van de vorige kaart als aanname) is door Mick afgewezen, 17 nov: scannen wordt er trager van; een set telt alleen als de gebruiker hem zelf opgeeft. 39c gebouwd in 0.9.15 (zie 1i-scan).

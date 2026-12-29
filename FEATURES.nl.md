@@ -8,7 +8,7 @@ Huidige versie: **0.9.20 – Kiora**. Elke versie heeft de naam van een planeswa
 
 - **Een heel binderblad in één foto, met de plek erbij.** Negen kaarten per foto, en elke kaart staat meteen op zijn map, blad en vak.
 - **Alles ongedaan maken.** Elke wijziging is terug te draaien, ook een hele import of een heel deck.
-- **Koers los van wat je toevoegt.** De grafiek laat zien hoeveel je collectie steeg of daalde door de prijzen, niet doordat je kaarten bijkocht.
+- **Koers los van wat je toevoegt.** De grafiek laat zien hoeveel je collectie steeg of daalde door de prijzen, niet doordat je kaarten bijkocht, in procenten zoals een beurskoers.
 - **Ruilmatch op basis van je decks.** Niet alleen "jij zoekt X, hij heeft X": NineGrid rekent uit welke kaarten van een vriend jouw decks echt beter maken, en andersom, met prijzen.
 - **Delen zonder account.** Een klein bestand via WhatsApp of e-mail is genoeg; ook exports uit andere apps werken, voor vrienden zonder NineGrid.
 - **Decksuggesties uit je eigen collectie.** Wat erbij en wat eruit kan, op basis van wat het deck mist, met je eigen regels (tribe, hoogste bracket, splash). Elke ruil bekijk je eerst.

@@ -28,6 +28,7 @@ object WhatsNew {
     fun items(dutch: Boolean): List<Item> = if (dutch) NL else EN
 
     private val NL = listOf(
+        Item("Grafiek Prijsbeweging in procenten, zoals een beurskoers. Bij 1 dag zie je nu de beweging van vandaag in plaats van altijd 0.", "overview"),
         Item("Top movers: Winner en Loser of the Week/Day rekenen nu per exemplaar. Een kaart die €6 steeg staat boven vier stuks die elk €2 stegen; hoeveel je er hebt staat klein ernaast.", "overview"),
         Item("Scanner: oude kaarten (zoals M13 en RTR) zonder ingevulde set worden vaker groen: het nummer achter \"LLC\" onderaan telt nu mee. Ook een setcode als \"MHI\" wordt herkend als MH1.", "add"),
         Item("Scannen: je ziet nu het hele camerabeeld. Houd de telefoon dichterbij tot het blad het kader vult: de kleine set en het nummer onderaan worden beter gelezen.", "add"),
@@ -51,6 +52,7 @@ object WhatsNew {
     )
 
     private val EN = listOf(
+        Item("Price movement chart in percent, like a share price. With 1 day you now see today's movement instead of always 0.", "overview"),
         Item("Top movers: Winner and Loser of the Week/Day now count per copy. A card that rose €6 ranks above four copies that each rose €2; how many you own is shown small next to it.", "overview"),
         Item("Scanner: old cards (like M13 and RTR) without a set filled in turn green more often: the number after \"LLC\" at the bottom now counts. A set code read as \"MHI\" is recognised as MH1.", "add"),
         Item("Scanning: you now see the whole camera picture. Hold the phone closer until the page fills the frame: the small set and number at the bottom are read better.", "add"),

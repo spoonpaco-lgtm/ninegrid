@@ -1,3 +1,7 @@
+NineGrid 0.9.21 – Ral
+
+- Grafiek Prijsbeweging (Mick 29 dec): bij 1 dag stond er altijd 0, en bij elke periode begon de lijn op € 0 waarbij de beweging van de eerste dag wegviel. Nu in procenten, zoals een beurskoers: per dag de prijswinst gedeeld door de waarde van je collectie de dag ervoor, aan elkaar geketend. De lijn begint op 0% vlak vóór de eerste dag in beeld, zodat de eerste dag meetelt; bij 1 dag zie je de beweging van vandaag. Kaarten erbij of eraf tellen nog steeds niet. In de privacymodus blijft het percentage zichtbaar (geen bedrag).
+
 NineGrid 0.9.20.3 – Kiora
 
 Alleen meten, de scanner kiest nog precies zoals 0.9.20.2 (Mick 1 dec: eerst meten welke bron de print het best kiest).

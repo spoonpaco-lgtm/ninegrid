@@ -438,7 +438,7 @@
     <string name="sugg_retry">Opnieuw proberen</string>
     <string name="chart_gain">Prijsbeweging</string>
     <string name="chart_gain_empty">De koerslijn begint vandaag: vanaf morgen zie je hoe prijzen je collectie laten bewegen.</string>
-    <string name="chart_gain_explain">Alleen prijsveranderingen. Kaarten toevoegen of weghalen telt niet; een kaart telt mee vanaf de dag dat je hem toevoegt.</string>
+    <string name="chart_gain_explain">Alleen prijsveranderingen, in procenten van de waarde van je collectie de dag ervoor, aan elkaar geketend zoals een beurskoers. Kaarten toevoegen of weghalen telt niet; een kaart telt mee vanaf de dag dat je hem toevoegt.</string>
     <string name="chart_sheet_note">Lichter deel: historie uit je Sheet. Gestippeld: dagen zonder prijzen.</string>
     <string name="sugg_bracket_short">bracket ≤ %1$d</string>
     <string name="sugg_colorless">kleurloos</string>
