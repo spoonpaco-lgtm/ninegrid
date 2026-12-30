@@ -89,6 +89,7 @@ Dit is "de lijst": wat Mick wil dat NineGrid nog krijgt. Een nieuw gesprek begin
 | 0.9.20.2 | Kiora | Printkiezer-keuze niet meer overschreven door de oude plaatjesvergelijking (Eternal Wanderer), naam over twee regels (Elixir of Immortality) |
 | 0.9.20.3 | Kiora | Testset meet de printkeuze per bron (tekst, oud plaatje, nieuw plaatje); scanner ongewijzigd |
 | 0.9.21 | Ral | Grafiek Prijsbeweging in procenten (geketend zoals een beurskoers), eerste dag telt mee: 1D niet meer altijd 0 |
+| 0.9.22 | Sorin | Grafiek: prijsbeweging doorlopend in % of €, filter in plaats van knopjes, ronde stappen, datums langs de tijdlijn, wat de periode deed, meetlat, stipjes bij grote toevoegingen |
 
 ## Nog te doen
 
@@ -302,7 +303,7 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 
 - Grafiek Prijsbeweging: bij 1D altijd 0 en elke periode begon op € 0 (de beweging van de eerste dag in beeld viel weg, `OverviewScreen.kt`). Nu in procenten (gekozen uit 4 opties: 1 = eerste dag meetellen, 3 = procenten; niet 2 = beginnen bij de waarde, niet 4 = schakelaar): per dag `gainEur` / waarde van de dag ervoor, geketend; ankerpunt 0% een dag vóór de eerste dag in beeld. Naam Ral gekozen door Claude (Mick mag hem veranderen).
 
-### 1s. 0.9.22 Sorin: grafiek (Mick 30 dec "alles doen behalve 4. Bouw", nog niet uitgebracht)
+### 1s. 0.9.22 Sorin: grafiek (uitgebracht 30 dec op Micks "ja, release")
 
 - Prijsbeweging doorlopend vanaf de eerste prijsdag (`ChartAxis.gainLine` + `window`), keuze % (geketend) of € (opgeteld) in `chartGainUnit`. Optie 1: onder de grafiek alleen de periode; filterchip + knop (Tune) bij de titel met Wat, € | %, Lijnen kiezen; kleine legenda bij meer lijnen.
 - Ronde stappen (`ChartAxis.fit`/`aligned`, 1-2-2,5-5), datums langs de x-as (`Dates.time`/`dayMonth`/`monthYear` volgens de datumnotatie), kopregel "periode: verschil (%)", meetlat (slepen, `formatDiff`), stipjes bij ≥ 20 kaarten of een booster op een dag (alleen Waarde, eerste lijn). Niet gedaan: vegen om de periode te wisselen (botst met slepen).
