@@ -36,6 +36,8 @@ data class AppSettings(
     /** Grafiek: welke lijnen aan staan (sleutels zoals total, deck:3, set:MH1), waarde of aantal, en de periode. */
     val chartLines: List<String> = listOf("total"),
     val chartMetric: String = "value",
+    /** Prijsbeweging in "pct" of "eur" (30 dec). */
+    val chartGainUnit: String = "pct",
     val pieMode: Boolean = false,
     val pieSplit: String = "set",
     val chartRange: String = "3M",
@@ -168,6 +170,7 @@ class SettingsStore(private val context: Context) {
         val lastPriceUpdate = longPreferencesKey("last_price_update")
         val chartLines = stringPreferencesKey("chart_lines")
         val chartMetric = stringPreferencesKey("chart_metric")
+        val chartGainUnit = stringPreferencesKey("chart_gain_unit")
         val pieMode = booleanPreferencesKey("pie_mode")
         val pieSplit = stringPreferencesKey("pie_split")
         val chartRange = stringPreferencesKey("chart_range")
@@ -278,6 +281,7 @@ class SettingsStore(private val context: Context) {
         lastPriceUpdate = this[K.lastPriceUpdate] ?: 0,
         chartLines = this[K.chartLines]?.split(",")?.filter { it.isNotBlank() } ?: listOf("total"),
         chartMetric = this[K.chartMetric] ?: "value",
+        chartGainUnit = this[K.chartGainUnit] ?: "pct",
         pieMode = this[K.pieMode] ?: false,
         pieSplit = this[K.pieSplit] ?: "set",
         chartRange = this[K.chartRange] ?: "3M",
@@ -373,6 +377,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setLastPriceUpdate(v: Long) = context.dataStore.edit { it[K.lastPriceUpdate] = v }
     suspend fun setChartLines(v: List<String>) = context.dataStore.edit { it[K.chartLines] = v.joinToString(",") }
     suspend fun setChartMetric(v: String) = context.dataStore.edit { it[K.chartMetric] = v }
+    suspend fun setChartGainUnit(v: String) = context.dataStore.edit { it[K.chartGainUnit] = v }
     suspend fun setPieMode(v: Boolean) = context.dataStore.edit { it[K.pieMode] = v }
     suspend fun setPieSplit(v: String) = context.dataStore.edit { it[K.pieSplit] = v }
     suspend fun setChartRange(v: String) = context.dataStore.edit { it[K.chartRange] = v }

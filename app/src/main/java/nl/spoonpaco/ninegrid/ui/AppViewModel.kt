@@ -1051,6 +1051,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun setBulkThreshold(v: Double) = viewModelScope.launch { settingsStore.setBulkThreshold(v) }
     fun setChartLines(v: List<String>) = viewModelScope.launch { settingsStore.setChartLines(v) }
     fun setChartMetric(v: String) = viewModelScope.launch { settingsStore.setChartMetric(v) }
+    fun setChartGainUnit(v: String) = viewModelScope.launch { settingsStore.setChartGainUnit(v) }
     fun setPrivacyScope(v: String) = viewModelScope.launch { settingsStore.setPrivacyScope(v) }
     fun setPrivacyPercent(v: Boolean) = viewModelScope.launch { settingsStore.setPrivacyPercent(v) }
     fun setPrivacyCounts(v: Boolean) = viewModelScope.launch { settingsStore.setPrivacyCounts(v) }

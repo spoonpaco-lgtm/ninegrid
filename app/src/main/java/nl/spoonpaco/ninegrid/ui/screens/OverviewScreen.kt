@@ -26,7 +26,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
@@ -108,6 +110,8 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
     val cur = settings.currency
     val extra = LocalNgExtra.current
     var choosing by remember { mutableStateOf(false) }
+    // Filterpaneel van de grafiek (30 dec, optie 1): wat, € of %, lijnen.
+    var chartFilter by remember { mutableStateOf(false) }
     val pieMode = settings.pieMode
     val pieSplit = settings.pieSplit
 
@@ -321,32 +325,21 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                 val days = ranges.firstOrNull { it.first == settings.chartRange }?.second ?: 91L
                 val from = if (days == 0L) firstMs else maxOf(firstMs, now - days * dayMs)
                 val byGain = settings.chartMetric == "gain"
+                val gainPct = settings.chartGainUnit != "eur"
                 val intraday = days in 1..31 && !byGain
                 val lines = settings.chartLines.filter { it in available }.ifEmpty { listOf("total") }
                 val byValue = settings.chartMetric != "count"
                 fun isSheet(sn: Snapshot) = sn.label == nl.spoonpaco.ninegrid.data.ImportWorker.SHEET_LABEL || (sn.key == "total" && sn.usd == 0.0 && sn.eur > 0 && sn.gainEur == null)
                 fun pick(eur: Double, usd: Double, count: Int) = if (byValue) (if (cur == "USD") usd else eur) else count.toDouble()
                 // Alleen opnieuw uitrekenen als de gegevens of de keuzes veranderen.
-                val series = remember(snaps, moments, lines, cur, settings.chartMetric, settings.chartRange, latestLabel) { lines.mapIndexed { i, key ->
+                val series = remember(snaps, moments, lines, cur, settings.chartMetric, settings.chartRange, settings.chartGainUnit, latestLabel) { lines.mapIndexed { i, key ->
                     if (byGain) {
-                        // Prijsbeweging in procenten (Mick 29 dec): per dag de koerswinst gedeeld door de waarde van de dag ervoor,
-                        // aan elkaar geketend, zoals een beurskoers. Kaarten erbij of eraf tellen niet. De lijn begint op 0% de
-                        // dag vóór de eerste dag in beeld, zodat ook de beweging van die eerste dag meetelt (bij 1 dag stond er
-                        // anders altijd 0).
-                        val all = snaps.filter { it.key == key }.sortedBy { it.day }
-                        val g = all.filter { it.gainEur != null && noon(it.day) >= from }
-                        var index = 1.0
-                        val pts = mutableListOf<Pair<Long, Double>>()
-                        for (sn in g) {
-                            val prev = all.lastOrNull { it.day < sn.day } ?: continue
-                            val base = if (cur == "USD") prev.usd else prev.eur
-                            val gain = (if (cur == "USD") sn.gainUsd else sn.gainEur) ?: continue
-                            if (base <= 0.0) continue
-                            if (pts.isEmpty()) pts += (noon(sn.day) - dayMs) to 0.0
-                            index *= 1.0 + gain / base
-                            pts += noon(sn.day) to (index - 1.0) * 100.0
-                        }
-                        return@mapIndexed Series(key, labelOf(key, latestLabel[key]), LINE_COLORS[i % LINE_COLORS.size], pts)
+                        // Prijsbeweging doorlopend (Mick 30 dec): vanaf de allereerste dag uitgerekend, de periode laat alleen
+                        // een stuk zien. In procenten geketend zoals een beurskoers, of in euro opgeteld (keuze in het filter).
+                        val dayVals = snaps.filter { it.key == key }.sortedBy { it.day }
+                            .map { Triple(noon(it.day), if (cur == "USD") it.usd else it.eur, if (cur == "USD") it.gainUsd else it.gainEur) }
+                        val line = nl.spoonpaco.ninegrid.domain.ChartAxis.gainLine(dayVals, gainPct)
+                        return@mapIndexed Series(key, labelOf(key, latestLabel[key]), LINE_COLORS[i % LINE_COLORS.size], nl.spoonpaco.ninegrid.domain.ChartAxis.window(line, from))
                     }
                     val sheetUntil = snaps.filter { it.key == key && isSheet(it) }.maxOfOrNull { noon(it.day) }
                     val daily = snaps.filter { it.key == key }.map { noon(it.day) to pick(it.eur, it.usd, it.count) }
@@ -373,7 +366,14 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                     }
                 }
                 Panel {
-                    Text(stringResource(R.string.chart_title), fontWeight = FontWeight.Bold)
+                    // Titel met wat er getoond wordt en de filterknop (30 dec, optie 1): de rest van de keuzes zit in het filter.
+                    val metricLabel = when { byGain -> stringResource(R.string.chart_gain) + " · " + (if (gainPct) "%" else (if (cur == "USD") "$" else "€")); !byValue -> stringResource(R.string.chart_cards); else -> stringResource(R.string.chart_value) }
+                    val summary = if (pieMode || lines.size < 2) metricLabel else metricLabel + " · " + stringResource(R.string.chart_lines_n, lines.size)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                        Text(stringResource(R.string.chart_title), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                        AssistChip(onClick = { chartFilter = true }, label = { Text(summary, maxLines = 1) })
+                        IconButton(onClick = { chartFilter = true }) { Icon(Icons.Filled.Tune, stringResource(R.string.chart_filter)) }
+                    }
                     Spacer(Modifier.height(6.dp))
                     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                         SegmentedButton(selected = !pieMode, onClick = { vm.setPieMode(false) }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.chart_mode_line)) }
@@ -423,12 +423,78 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                     val usePct = hideMoney && priv.percent && byValue && pctBase != null
                     fun pctText(v: Double) = String.format(java.util.Locale.getDefault(), "%+.1f%%", (v / pctBase!! - 1.0) * 100.0)
                     // Prijsbeweging staat al in procenten (geen bedrag, dus ook zichtbaar in de privacymodus).
-                    fun gainText(v: Double) = String.format(java.util.Locale.getDefault(), if (kotlin.math.abs(v) < 10) "%+.2f%%" else "%+.1f%%", v)
+                    fun gainText(v: Double) = if (gainPct) String.format(java.util.Locale.getDefault(), if (kotlin.math.abs(v) < 10) "%+.2f%%" else "%+.1f%%", v)
+                        else if (hideMoney) "••••" else (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + Money.format(kotlin.math.abs(v), cur)
+                    fun gainAxis(v: Double, step: Double) = if (gainPct) String.format(java.util.Locale.getDefault(), if (step >= 1) "%+.0f%%" else if (step >= 0.1) "%+.1f%%" else "%+.2f%%", v)
+                        else if (hideMoney) "••••" else (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + axisMoney(kotlin.math.abs(v), step, cur)
+                    // Wat de periode deed, in één regel boven de grafiek (30 dec).
+                    val ch = series.firstOrNull()?.points?.let { nl.spoonpaco.ninegrid.domain.ChartAxis.change(it) }
+                    if (ch != null) {
+                        val (diff, pct) = ch
+                        fun sgn(v: Double) = if (v > 0.0049) "+" else if (v < -0.0049) "−" else "±"
+                        val txt = when {
+                            byGain && gainPct -> {
+                                // Procenten geketend: van stand a naar b is (1+b)/(1+a) − 1.
+                                val pts = series.first().points
+                                val a = pts.first().second; val b = pts.last().second
+                                val p = ((1 + b / 100) / (1 + a / 100) - 1) * 100
+                                sgn(p) + String.format(java.util.Locale.getDefault(), "%.2f%%", kotlin.math.abs(p))
+                            }
+                            byGain -> if (hideMoney) "••••" else sgn(diff) + Money.format(kotlin.math.abs(diff), cur)
+                            !byValue -> if (hideCounts) "•••" else sgn(diff) + kotlin.math.abs(diff).toInt() + " " + stringResource(R.string.chart_cards).lowercase()
+                            hideMoney -> pct?.let { sgn(it) + String.format(java.util.Locale.getDefault(), "%.1f%%", kotlin.math.abs(it)) } ?: "••••"
+                            else -> sgn(diff) + Money.format(kotlin.math.abs(diff), cur) + (pct?.let { " (" + sgn(it) + String.format(java.util.Locale.getDefault(), "%.1f%%", kotlin.math.abs(it)) + ")" } ?: "")
+                        }
+                        Text(rangeLabel(settings.chartRange) + ": " + txt, fontWeight = FontWeight.Bold, color = if (diff > 0.0049) NgColors.Synced else if (diff < -0.0049) NgColors.Error else MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 4.dp))
+                    }
+                    // Stipjes bij grote toevoegingen (30 dec): ≥ 20 kaarten op een dag, of een booster; alleen bij Waarde.
+                    val markerLabelCards = stringResource(R.string.chart_marker_cards)
+                    val markerLabelBooster = stringResource(R.string.chart_marker_booster)
+                    val markers = remember(snaps, boosterList, lines, settings.chartMetric, from) {
+                        if (!byValue || byGain) emptyList() else {
+                            val key = lines.first()
+                            val daily = snaps.filter { it.key == key && !isSheet(it) }.sortedBy { it.day }
+                            val boostersByDay = boosterList.groupBy { java.time.Instant.ofEpochMilli(it.openedAt).atZone(zone).toLocalDate().toString() }
+                            daily.zipWithNext().mapNotNull { (a, b) ->
+                                val added = b.count - a.count
+                                val bs = if (key == "total") boostersByDay[b.day].orEmpty() else emptyList()
+                                if (added < 20 && bs.isEmpty()) null else {
+                                    val parts = listOfNotNull(
+                                        if (added > 0) markerLabelCards.format(added) else null,
+                                        bs.takeIf { it.isNotEmpty() }?.let { l -> markerLabelBooster.format(l.joinToString(", ") { it.setCode.uppercase() }) },
+                                    )
+                                    noon(b.day) to parts.joinToString(" · ")
+                                }
+                            }.filter { it.first >= from }
+                        }
+                    }
+                    // Datums langs de tijdlijn: 1D tijden, tot en met 3M dag/maand, langer maand/jaar.
+                    val spanDays = (maxOf(now, from + 60_000) - from) / dayMs
+                    val axisDate: (Long) -> String = { ms ->
+                        when {
+                            days == 1L -> nl.spoonpaco.ninegrid.domain.Dates.time(ms, settings.dateStyle)
+                            spanDays <= 120 -> nl.spoonpaco.ninegrid.domain.Dates.dayMonth(ms, settings.dateStyle)
+                            else -> nl.spoonpaco.ninegrid.domain.Dates.monthYear(ms, settings.dateStyle)
+                        }
+                    }
                     HistoryChart(
                         series = series, fromDay = from, toDay = maxOf(now, from + 60_000), showTime = days in 1..7,
+                        wholeOnly = !byValue,
+                        axisDate = axisDate,
+                        markers = markers,
+                        formatDiff = { a, b ->
+                            val d = b - a
+                            fun sgn(v: Double) = if (v > 0.0049) "+" else if (v < -0.0049) "−" else "±"
+                            when {
+                                byGain && gainPct -> ((1 + b / 100) / (1 + a / 100) - 1).times(100).let { p -> sgn(p) + String.format(java.util.Locale.getDefault(), "%.2f%%", kotlin.math.abs(p)) }
+                                byGain -> if (hideMoney) "••••" else sgn(d) + Money.format(kotlin.math.abs(d), cur)
+                                !byValue -> if (hideCounts) "•••" else sgn(d) + kotlin.math.abs(d).toInt()
+                                else -> (if (hideMoney) "" else sgn(d) + Money.format(kotlin.math.abs(d), cur) + " ") + (if (a > 0) "(" + sgn(d) + String.format(java.util.Locale.getDefault(), "%.1f%%", kotlin.math.abs(b / a - 1) * 100) + ")" else "")
+                            }
+                        },
                         // In het kader het precieze bedrag; langs de as zoveel decimalen als de stap tussen de lijnen vraagt.
                         formatY = { v -> if (byGain) gainText(v) else if (hideMoney && byValue) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + Money.format(kotlin.math.abs(v), cur) else if (byValue) Money.format(v, cur) else v.toInt().toString() },
-                        formatAxis = { v, step -> if (byGain) gainText(v) else if (hideMoney && byValue) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + axisMoney(kotlin.math.abs(v), step, cur) else if (byValue) axisMoney(v, step, cur) else v.toInt().toString() },
+                        formatAxis = { v, step -> if (byGain) gainAxis(v, step) else if (hideMoney && byValue) (if (usePct) pctText(v) else "••••") else if (hideCounts && !byValue && !byGain) "•••" else if (byGain) (if (v > 0.005) "+" else if (v < -0.005) "−" else "") + axisMoney(kotlin.math.abs(v), step, cur) else if (byValue) axisMoney(v, step, cur) else v.toInt().toString() },
                         secondary = if (hideCounts) null else countSeries,
                         gapMs = 36L * 3600 * 1000,
                         formatX = { ms, withTime -> if (withTime) nl.spoonpaco.ninegrid.domain.Dates.dateTime(ms, settings.dateStyle) else nl.spoonpaco.ninegrid.domain.Dates.date(ms, settings.dateStyle) },
@@ -452,27 +518,24 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
                     else if (series.any { s -> s.sheetUntil != null && s.points.any { it.first <= s.sheetUntil } })
                         Text(stringResource(R.string.chart_sheet_note), fontSize = NgText.caption, color = extra.subtle)
                     Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                    // Onder de grafiek alleen de periode (30 dec, optie 1); wat, € of % en de lijnen zitten in het filter.
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.fillMaxWidth()) {
                         ranges.forEach { (k, _) ->
-                            FilterChip(selected = settings.chartRange == k, onClick = { vm.setChartRange(k) }, label = { Text(rangeLabel(k)) })
+                            FilterChip(selected = settings.chartRange == k, onClick = { vm.setChartRange(k) }, label = { Text(rangeLabel(k), maxLines = 1) }, modifier = Modifier.weight(1f))
                         }
-                        Spacer(Modifier.width(6.dp))
-                        FilterChip(selected = byValue && !byGain, onClick = { vm.setChartMetric("value") }, label = { Text(stringResource(R.string.chart_value)) })
-                        FilterChip(selected = !byValue, onClick = { vm.setChartMetric("count") }, label = { Text(stringResource(R.string.chart_cards)) })
-                        FilterChip(selected = byGain, onClick = { vm.setChartMetric("gain") }, label = { Text(stringResource(R.string.chart_gain)) })
                     }
-                    // Legenda: tik om een lijn uit te zetten.
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
-                        series.forEach { s ->
-                            InputChip(
-                                selected = true,
-                                onClick = { vm.setChartLines(lines - s.key) },
-                                label = { Text(s.label, maxLines = 1) },
-                                leadingIcon = { Box(Modifier.size(10.dp).clip(CircleShape).background(s.color)) },
-                                trailingIcon = { Icon(Icons.Filled.Close, null, Modifier.size(14.dp)) },
-                            )
+                    // Kleine legenda als er meer dan één lijn is (tik = lijnen kiezen).
+                    if (series.size > 1 || countSeries != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.horizontalScroll(rememberScrollState()).clickable { choosing = true }.padding(top = 4.dp)) {
+                            (series + listOfNotNull(countSeries)).forEach { s ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Box(Modifier.size(8.dp).clip(CircleShape).background(s.color))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(s.label, fontSize = NgText.caption, color = extra.subtle, maxLines = 1)
+                                }
+                            }
                         }
-                        TextButton(onClick = { choosing = true }) { Text(stringResource(R.string.chart_choose_lines)) }
                     }
                     }
                 }
@@ -547,6 +610,32 @@ fun OverviewScreen(vm: AppViewModel, onSet: (String) -> Unit = {}, onSets: () ->
         }
     }
 
+    if (chartFilter) {
+        // Filterpaneel van de grafiek (30 dec): wat je ziet, € of % bij Prijsbeweging, en de lijnen.
+        AlertDialog(
+            onDismissRequest = { chartFilter = false },
+            title = { Text(stringResource(R.string.chart_filter)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.chart_filter_what), fontWeight = FontWeight.Bold)
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        listOf("value" to R.string.chart_value, "count" to R.string.chart_cards, "gain" to R.string.chart_gain).forEachIndexed { i, (k, r) ->
+                            SegmentedButton(selected = settings.chartMetric == k, onClick = { vm.setChartMetric(k) }, shape = SegmentedButtonDefaults.itemShape(i, 3)) { Text(stringResource(r), maxLines = 1) }
+                        }
+                    }
+                    if (settings.chartMetric == "gain" && !settings.pieMode) {
+                        Text(stringResource(R.string.chart_filter_unit), fontWeight = FontWeight.Bold)
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                            SegmentedButton(selected = settings.chartGainUnit != "eur", onClick = { vm.setChartGainUnit("pct") }, shape = SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.chart_unit_pct)) }
+                            SegmentedButton(selected = settings.chartGainUnit == "eur", onClick = { vm.setChartGainUnit("eur") }, shape = SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.chart_unit_money)) }
+                        }
+                    }
+                    if (!settings.pieMode) TextButton(onClick = { chartFilter = false; choosing = true }) { Text(stringResource(R.string.chart_choose_lines)) }
+                }
+            },
+            confirmButton = { TextButton(onClick = { chartFilter = false }) { Text(stringResource(R.string.done)) } },
+        )
+    }
     if (choosing) {
         LineChooser(
             totals = listOf("total", "sets", "decks").map { it to labelOf(it, null) },

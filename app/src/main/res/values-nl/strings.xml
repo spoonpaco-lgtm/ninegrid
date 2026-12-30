@@ -438,7 +438,7 @@
     <string name="sugg_retry">Opnieuw proberen</string>
     <string name="chart_gain">Prijsbeweging</string>
     <string name="chart_gain_empty">De koerslijn begint vandaag: vanaf morgen zie je hoe prijzen je collectie laten bewegen.</string>
-    <string name="chart_gain_explain">Alleen prijsveranderingen, in procenten van de waarde van je collectie de dag ervoor, aan elkaar geketend zoals een beurskoers. Kaarten toevoegen of weghalen telt niet; een kaart telt mee vanaf de dag dat je hem toevoegt.</string>
+    <string name="chart_gain_explain">Alleen prijsveranderingen, doorlopend vanaf je eerste prijsdag: de periode laat alleen een stuk zien. In procenten geketend zoals een beurskoers, of in geld opgeteld (kies in het filter). Kaarten toevoegen of weghalen telt niet; een kaart telt mee vanaf de dag dat je hem toevoegt.</string>
     <string name="chart_sheet_note">Lichter deel: historie uit je Sheet. Gestippeld: dagen zonder prijzen.</string>
     <string name="sugg_bracket_short">bracket ≤ %1$d</string>
     <string name="sugg_colorless">kleurloos</string>
@@ -1318,4 +1318,12 @@
     <string name="combos_db_delete">Combodatabase verwijderen</string>
     <string name="scan_picture_print">print #%1$s gekozen op het plaatje, controleer</string>
     <string name="combos_computing">Combo\'s bijwerken met je kaarten… (de lijst hieronder blijft bruikbaar)</string>
+    <string name="chart_lines_n">%d lijnen</string>
+    <string name="chart_filter">Grafiek filteren</string>
+    <string name="chart_filter_what">Wat</string>
+    <string name="chart_filter_unit">Tonen in</string>
+    <string name="chart_unit_pct">Procenten</string>
+    <string name="chart_unit_money">Geld</string>
+    <string name="chart_marker_cards">+%d kaarten</string>
+    <string name="chart_marker_booster">booster %s</string>
 </resources>

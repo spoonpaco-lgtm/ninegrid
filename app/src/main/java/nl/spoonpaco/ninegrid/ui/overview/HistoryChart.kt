@@ -70,18 +70,31 @@ fun HistoryChart(
     /** Tweede lijn met een eigen as rechts. */
     secondary: Series? = null,
     formatSecondary: (Double) -> String = { it.toInt().toString() },
+    /** Alleen hele getallen langs de as (aantal kaarten). */
+    wholeOnly: Boolean = false,
+    /** Datums langs de tijdlijn (30 dec): kort, bijv. 29/12, 15:00 of 12/26. Null = alleen begin en eind via [formatX]. */
+    axisDate: ((Long) -> String)? = null,
+    /** Stipjes op de eerste lijn (30 dec): tijdstip en uitleg, bijv. "+38 kaarten · booster LCI". */
+    markers: List<Pair<Long, String>> = emptyList(),
+    /** Meetlat (30 dec): het verschil tussen twee momenten als tekst; null = geen meetlat. */
+    formatDiff: ((Double, Double) -> String)? = null,
 ) {
     var selected by remember(series, fromDay, secondary) { mutableStateOf<Long?>(null) }
+    // Meetlat: slepen over de grafiek meet van het beginpunt naar waar je vinger is.
+    var measureFrom by remember(series, fromDay, secondary) { mutableStateOf<Long?>(null) }
     val zone = remember { java.time.ZoneId.systemDefault() }
     val dateFmt = remember(showTime) {
         if (showTime) DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT) else DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT)
     }
     fun label(ms: Long) = formatX?.invoke(ms, showTime) ?: java.time.Instant.ofEpochMilli(ms).atZone(zone).format(dateFmt)
     val allPoints = series.flatMap { it.points }
-    val (minY, maxY) = fitAxis(allPoints.map { it.second })
+    // Ronde stappen langs de as (1, 2, 5, 10 …), die vanzelf meeschalen.
+    val axis = nl.spoonpaco.ninegrid.domain.ChartAxis.fit(allPoints.map { it.second }, 4, wholeOnly)
+    val minY = axis.min; val maxY = axis.max
     val rangeY = (maxY - minY).let { if (it <= 0) 1.0 else it }
     val second = secondary?.takeIf { it.points.isNotEmpty() }
-    val (minY2, maxY2) = fitAxis(second?.points.orEmpty().map { it.second })
+    val axis2 = nl.spoonpaco.ninegrid.domain.ChartAxis.aligned(second?.points.orEmpty().map { it.second }, axis.intervals, wholeOnly = true)
+    val minY2 = axis2.min; val maxY2 = axis2.max
     val rangeY2 = (maxY2 - minY2).let { if (it <= 0) 1.0 else it }
     val span = (toDay - fromDay).coerceAtLeast(1)
     val pickPoints = allPoints + second?.points.orEmpty()
@@ -96,14 +109,19 @@ fun HistoryChart(
                     // De dichtstbijzijnde dag waarop er een meting is.
                     selected = pickPoints.map { it.first }.distinct().minByOrNull { kotlin.math.abs(it - day) }
                 }
-                detectTapGestures { pick(it.x) }
+                detectTapGestures { measureFrom = null; pick(it.x) }
             }
             .pointerInput(series, fromDay, toDay, secondary) {
-                detectDragGestures { change, _ ->
+                fun nearest(px: Float): Long? {
                     val left = 52.dp.toPx(); val w = size.width - left - rightPadDp.dp.toPx()
-                    val day = fromDay + (((change.position.x - left) / w).coerceIn(0f, 1f).toDouble() * span).toLong()
-                    selected = pickPoints.map { it.first }.distinct().minByOrNull { kotlin.math.abs(it - day) }
+                    val day = fromDay + (((px - left) / w).coerceIn(0f, 1f).toDouble() * span).toLong()
+                    return pickPoints.map { it.first }.distinct().minByOrNull { kotlin.math.abs(it - day) }
                 }
+                detectDragGestures(
+                    onDragStart = { o -> measureFrom = if (formatDiff != null) nearest(o.x) else null; selected = nearest(o.x) },
+                    onDragEnd = { },
+                    onDragCancel = { measureFrom = null },
+                ) { change, _ -> selected = nearest(change.position.x) }
             },
     ) {
         val left = 52.dp.toPx(); val right = size.width - rightPadDp.dp.toPx()
@@ -118,25 +136,36 @@ fun HistoryChart(
 
         // Hulplijnen met waarden. De nullijn alleen als nul in beeld is (bijvoorbeeld bij prijsbeweging).
         if (minY < 0 && maxY > 0) drawLine(axisColor.copy(alpha = 0.6f), Offset(left, y(0.0)), Offset(right, y(0.0)), strokeWidth = 1.5f)
-        for (i in 0..3) {
-            val v = minY + rangeY * i / 3.0
+        axis.ticks.forEachIndexed { i, v ->
             val yy = y(v)
             drawLine(axisColor.copy(alpha = 0.25f), Offset(left, yy), Offset(right, yy), strokeWidth = 1f)
             paint.textAlign = android.graphics.Paint.Align.RIGHT
             paint.color = leftColor
-            drawContext.canvas.nativeCanvas.drawText(formatAxis?.invoke(v, rangeY / 3.0) ?: formatY(v), left - 4.dp.toPx(), yy + 3.dp.toPx(), paint)
+            drawContext.canvas.nativeCanvas.drawText(formatAxis?.invoke(v, axis.step) ?: formatY(v), left - 4.dp.toPx(), yy + 3.dp.toPx(), paint)
             if (second != null) {
                 paint.textAlign = android.graphics.Paint.Align.LEFT
                 paint.color = second.color.toArgb()
-                drawContext.canvas.nativeCanvas.drawText(formatSecondary(minY2 + rangeY2 * i / 3.0), right + 4.dp.toPx(), yy + 3.dp.toPx(), paint)
+                drawContext.canvas.nativeCanvas.drawText(formatSecondary(minY2 + axis2.step * i), right + 4.dp.toPx(), yy + 3.dp.toPx(), paint)
             }
         }
         paint.color = textColor.toArgb()
-        // Begin- en einddatum.
-        paint.textAlign = android.graphics.Paint.Align.LEFT
-        drawContext.canvas.nativeCanvas.drawText(label(fromDay), left, size.height - 4.dp.toPx(), paint)
-        paint.textAlign = android.graphics.Paint.Align.RIGHT
-        drawContext.canvas.nativeCanvas.drawText(label(toDay), right, size.height - 4.dp.toPx(), paint)
+        if (axisDate != null) {
+            // Datums langs de tijdlijn: vier gelijk verdeeld, met een streepje.
+            val n = 3
+            for (i in 0..n) {
+                val t = fromDay + span * i / n
+                val xx = x(t)
+                drawLine(axisColor.copy(alpha = 0.35f), Offset(xx, bottom), Offset(xx, bottom + 3.dp.toPx()), strokeWidth = 1f)
+                paint.textAlign = when (i) { 0 -> android.graphics.Paint.Align.LEFT; n -> android.graphics.Paint.Align.RIGHT; else -> android.graphics.Paint.Align.CENTER }
+                drawContext.canvas.nativeCanvas.drawText(axisDate(t), xx, size.height - 4.dp.toPx(), paint)
+            }
+        } else {
+            // Begin- en einddatum.
+            paint.textAlign = android.graphics.Paint.Align.LEFT
+            drawContext.canvas.nativeCanvas.drawText(label(fromDay), left, size.height - 4.dp.toPx(), paint)
+            paint.textAlign = android.graphics.Paint.Align.RIGHT
+            drawContext.canvas.nativeCanvas.drawText(label(toDay), right, size.height - 4.dp.toPx(), paint)
+        }
 
         // De tweede lijn eerst (dunner), zodat de hoofdlijn erbovenop ligt.
         second?.let { s ->
@@ -176,6 +205,41 @@ fun HistoryChart(
             }
         }
 
+        // Stipjes bij grote toevoegingen op de eerste lijn.
+        series.firstOrNull()?.let { s ->
+            val pts = s.points.sortedBy { it.first }
+            markers.forEach { (t, _) ->
+                if (t < fromDay || t > toDay) return@forEach
+                val v = pts.minByOrNull { kotlin.math.abs(it.first - t) }?.second ?: return@forEach
+                drawCircle(Color.White, 4.5f.dp.toPx(), Offset(x(t), y(v)))
+                drawCircle(s.color, 3f.dp.toPx(), Offset(x(t), y(v)))
+            }
+        }
+
+        // Meetlat: van het beginpunt tot de vinger, met het verschil.
+        val mFrom = measureFrom; val mTo = selected
+        if (formatDiff != null && mFrom != null && mTo != null && mFrom != mTo) {
+            val s = series.firstOrNull()
+            val a = s?.points?.firstOrNull { it.first == mFrom }?.second
+            val b = s?.points?.firstOrNull { it.first == mTo }?.second
+            if (s != null && a != null && b != null) {
+                val (t0, t1) = if (mFrom < mTo) mFrom to mTo else mTo to mFrom
+                val (v0, v1) = if (mFrom < mTo) a to b else b to a
+                drawRect(axisColor.copy(alpha = 0.08f), Offset(x(t0), top), Size(x(t1) - x(t0), bottom - top))
+                drawLine(axisColor.copy(alpha = 0.6f), Offset(x(t0), top), Offset(x(t0), bottom), strokeWidth = 1.5f)
+                drawLine(axisColor.copy(alpha = 0.6f), Offset(x(t1), top), Offset(x(t1), bottom), strokeWidth = 1.5f)
+                drawCircle(s.color, 3.5f.dp.toPx(), Offset(x(t0), y(v0)))
+                drawCircle(s.color, 3.5f.dp.toPx(), Offset(x(t1), y(v1)))
+                val text = label(t0) + " → " + label(t1) + ": " + formatDiff(v0, v1)
+                val tp = android.graphics.Paint().apply { textSize = 11.sp.toPx(); isAntiAlias = true; color = android.graphics.Color.WHITE }
+                val boxW = tp.measureText(text) + 16.dp.toPx(); val boxH = 14.sp.toPx() + 8.dp.toPx()
+                val bx = ((x(t0) + x(t1)) / 2 - boxW / 2).coerceIn(0f, (size.width - boxW).coerceAtLeast(0f))
+                drawRoundRect(Color.Black.copy(alpha = 0.78f), Offset(bx, top), Size(boxW, boxH), androidx.compose.ui.geometry.CornerRadius(6.dp.toPx()))
+                drawContext.canvas.nativeCanvas.drawText(text, bx + 8.dp.toPx(), top + boxH - 7.dp.toPx(), tp)
+                return@Canvas
+            }
+        }
+
         // Geselecteerde dag: lijn en kader met de waarden.
         selected?.let { day ->
             val xx = x(day)
@@ -184,7 +248,9 @@ fun HistoryChart(
                 // Zelfde volgorde als de lijnen op die dag: hoogste bovenaan. Schuif je naar een andere dag, dan wisselt het mee.
                 series.mapNotNull { s -> s.points.firstOrNull { it.first == day }?.let { it.second to ("${s.label}: ${formatY(it.second)}" to s.color) } }
                     .sortedByDescending { it.first }.map { it.second } +
-                listOfNotNull(second?.let { s -> s.points.firstOrNull { it.first == day }?.let { "${s.label}: ${formatSecondary(it.second)}" to s.color } })
+                listOfNotNull(second?.let { s -> s.points.firstOrNull { it.first == day }?.let { "${s.label}: ${formatSecondary(it.second)}" to s.color } }) +
+                // Een stipje op of vlak bij deze dag: de uitleg erbij.
+                markers.filter { kotlin.math.abs(it.first - day) < 12L * 3600 * 1000 }.map { it.second to Color.Unspecified }
             val tp = android.graphics.Paint().apply { textSize = 11.sp.toPx(); isAntiAlias = true }
             val lineH = 14.sp.toPx()
             val boxW = rows.maxOf { tp.measureText(it.first) } + 16.dp.toPx()

@@ -1,3 +1,15 @@
+NineGrid 0.9.22 – Sorin
+
+Grafiek op het Overzicht (Mick 30 dec).
+
+- Prijsbeweging loopt door vanaf je eerste prijsdag: de periode laat alleen een stuk zien, de lijn begint niet bij elke periode op 0. Keuze in procenten (geketend zoals een beurskoers) of in geld (opgeteld).
+- Minder knopjes: onder de grafiek alleen de periode, op één regel. Wat (Waarde, Kaarten, Prijsbeweging), € of % en de lijnen zitten in een filter (chip en knop rechtsboven bij de titel); de chip laat zien wat er getoond wordt. Kleine legenda alleen bij meer lijnen.
+- Ronde stappen langs de hoogte (1, 2, 5, 10, 20, 50 …), die vanzelf meeschalen als de waarde snel stijgt of daalt; bij Kaarten hele aantallen. De tweede as (aantal kaarten) valt op dezelfde hulplijnen.
+- Datums langs de tijdlijn: 1D tijden, tot ongeveer 4 maanden dag/maand (of maand/dag volgens je datumnotatie, Engels standaard maand/dag), langer maand/jaar.
+- Boven de grafiek wat de periode deed, bijv. "3M: +€ 84 (+3,7%)".
+- Meetlat: sleep over de grafiek om het verschil tussen twee momenten te zien.
+- Stipjes op de Waarde-lijn bij dagen met 20 of meer kaarten erbij of een booster; tik erop voor de uitleg.
+
 NineGrid 0.9.21 – Ral
 
 - Grafiek Prijsbeweging (Mick 29 dec): bij 1 dag stond er altijd 0, en bij elke periode begon de lijn op € 0 waarbij de beweging van de eerste dag wegviel. Nu in procenten, zoals een beurskoers: per dag de prijswinst gedeeld door de waarde van je collectie de dag ervoor, aan elkaar geketend. De lijn begint op 0% vlak vóór de eerste dag in beeld, zodat de eerste dag meetelt; bij 1 dag zie je de beweging van vandaag. Kaarten erbij of eraf tellen nog steeds niet. In de privacymodus blijft het percentage zichtbaar (geen bedrag).

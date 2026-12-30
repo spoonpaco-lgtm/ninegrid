@@ -302,6 +302,12 @@ Naam Niko (Aris, spiegelscherven = beelden) gekozen door Claude; Mick mag hem ve
 
 - Grafiek Prijsbeweging: bij 1D altijd 0 en elke periode begon op € 0 (de beweging van de eerste dag in beeld viel weg, `OverviewScreen.kt`). Nu in procenten (gekozen uit 4 opties: 1 = eerste dag meetellen, 3 = procenten; niet 2 = beginnen bij de waarde, niet 4 = schakelaar): per dag `gainEur` / waarde van de dag ervoor, geketend; ankerpunt 0% een dag vóór de eerste dag in beeld. Naam Ral gekozen door Claude (Mick mag hem veranderen).
 
+### 1s. 0.9.22 Sorin: grafiek (Mick 30 dec "alles doen behalve 4. Bouw", nog niet uitgebracht)
+
+- Prijsbeweging doorlopend vanaf de eerste prijsdag (`ChartAxis.gainLine` + `window`), keuze % (geketend) of € (opgeteld) in `chartGainUnit`. Optie 1: onder de grafiek alleen de periode; filterchip + knop (Tune) bij de titel met Wat, € | %, Lijnen kiezen; kleine legenda bij meer lijnen.
+- Ronde stappen (`ChartAxis.fit`/`aligned`, 1-2-2,5-5), datums langs de x-as (`Dates.time`/`dayMonth`/`monthYear` volgens de datumnotatie), kopregel "periode: verschil (%)", meetlat (slepen, `formatDiff`), stipjes bij ≥ 20 kaarten of een booster op een dag (alleen Waarde, eerste lijn). Niet gedaan: vegen om de periode te wisselen (botst met slepen).
+- Naam Sorin gekozen door Claude (Mick mag hem veranderen).
+
 ### 2. Kleine verbeteringen (nog geen versie)
 
 - Scannen, kaart voor kaart: 39a (set van de vorige kaart als aanname) is door Mick afgewezen, 17 nov: scannen wordt er trager van; een set telt alleen als de gebruiker hem zelf opgeeft. 39c gebouwd in 0.9.15 (zie 1i-scan).

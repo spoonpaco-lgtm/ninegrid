@@ -54,6 +54,28 @@ object Dates {
 
     fun dateTime(ms: Long, s: DateStyle): String = date(ms, s) + " " + time(ms, s)
 
+    /** Staat de maand vóór de dag? Volgens de instelling, anders volgens de taal van de telefoon. */
+    fun monthFirst(s: DateStyle): Boolean = when (s.date) {
+        "mdy" -> true; "dmy", "ymd" -> false
+        else -> runCatching {
+            java.time.format.DateTimeFormatterBuilder.getLocalizedDateTimePattern(FormatStyle.SHORT, null, java.time.chrono.IsoChronology.INSTANCE, Locale.getDefault())
+                .let { p -> p.indexOf('M').let { m -> m >= 0 && (p.indexOf('d') < 0 || m < p.indexOf('d')) } }
+        }.getOrDefault(false)
+    }
+
+    /** Kort voor de tijdlijn van de grafiek (Mick 30 dec): dag/maand, of maand/dag (Engels, mdy). */
+    fun dayMonth(ms: Long, s: DateStyle): String {
+        val d = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+        return if (s.date == "ymd") "%02d-%02d".format(d.monthValue, d.dayOfMonth)
+        else if (monthFirst(s)) "${d.monthValue}/${d.dayOfMonth}" else "${d.dayOfMonth}/${d.monthValue}"
+    }
+
+    /** Maand en jaar voor lange periodes in de grafiek: 12/26 (of 26-12 bij jaar-maand-dag). */
+    fun monthYear(ms: Long, s: DateStyle): String {
+        val d = Instant.ofEpochMilli(ms).atZone(zone).toLocalDate()
+        return if (s.date == "ymd") "%02d-%02d".format(d.year % 100, d.monthValue) else "%d/%02d".format(d.monthValue, d.year % 100)
+    }
+
     /** Eerste dag van de week volgens de instelling (voor Winner of the Week). */
     fun weekStart(s: DateStyle): DayOfWeek = when (s.weekStart) {
         "mon" -> DayOfWeek.MONDAY
